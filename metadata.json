@@ -1,0 +1,6 @@
+{
+  "name": "КДО Монитор ЛОГ",
+  "description": "Панель управления плановой госпитализацией (ЛОГ), подготовкой пациентов и загрузкой операционных.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

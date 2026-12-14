@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Справочник ЛОГ — итоговые артефакты</title>
+<style>
+:root{--ink:#123332;--cream:#faf6ee;--teal:#1f6f66;--coral:#e8735a;--sh:0 18px 40px rgba(18,51,50,.22)}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "Segoe UI",system-ui,sans-serif;background:linear-gradient(160deg,#0e2f2b 0%,#17493f 55%,#1f6f66 100%);min-height:100vh;color:var(--ink);padding:48px 20px 80px}
+.hero{max-width:880px;margin:0 auto 8px;color:var(--cream);animation:rise .7s ease both}
+.chip{display:inline-block;background:rgba(250,246,238,.14);border:1px solid rgba(250,246,238,.35);padding:4px 12px;border-radius:999px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(28px,4.6vw,44px);margin:14px 0 6px}
+.hero p{margin:0;opacity:.85;max-width:660px}
+.deck{max-width:880px;margin:34px auto 0;display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.card{background:var(--cream);border-radius:18px;padding:22px 22px 20px;box-shadow:var(--sh);transition:transform .35s cubic-bezier(.2,.7,.3,1),box-shadow .35s;animation:rise .7s ease both}
+.card:hover{transform:translateY(-6px);box-shadow:0 26px 54px rgba(18,51,50,.32)}
+.c2{margin-top:-26px}.c3{margin-top:26px}.c4{margin-top:-10px}
+.card h2{margin:0 0 4px;font-size:13px;letter-spacing:.14em;color:var(--coral)}
+.card p{margin:0 0 14px;font-size:15px}
+.card button{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;background:var(--teal);color:var(--cream);box-shadow:0 8px 18px rgba(31,111,102,.35);transition:transform .25s,background .25s}
+.card button:hover{background:#175b53;transform:scale(1.04)}
+.c1 button{background:var(--coral);box-shadow:0 8px 18px rgba(232,115,90,.4)}
+.c1 button:hover{background:#d05f44}
+.hint{max-width:880px;margin:26px auto 0;color:var(--cream);opacity:.75;font-size:14px;text-align:center;transition:opacity .3s}
+.hint.ok{opacity:1;font-weight:600}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.c1{animation-delay:.05s}.c2{animation-delay:.15s}.c3{animation-delay:.25s}.c4{animation-delay:.35s}
+@media(max-width:720px){.deck{grid-template-columns:1fr}.c2,.c3,.c4{margin-top:0}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chip">итоговый артефакт · 08.12.2026</div>
+  <h1>Справочник листа ожидания госпитализации</h1>
+  <p>30 полей · 8 типов событий · 14 связок · 40 метрик · 8 схем. Всё зашито в эту страницу, кнопки ниже отдают настоящие файлы.</p>
+</header>
+<main class="deck">
+  <section class="card c1"><h2>01 · ОСНОВНОЙ</h2><p>Полный справочник: паспорт, типы, поля, алиасы, связки, домены, метрики, схемы, пробелы.</p><button onclick="dlMd()">Скачать справочник .md</button></section>
+  <section class="card c2"><h2>02 · ПОЛЯ</h2><p>30 полей с типами, блоками и доменами — таблицей для Excel.</p><button onclick="dlCsv('fields')">Скачать fields.csv</button></section>
+  <section class="card c3"><h2>03 · МЕТРИКИ</h2><p>Метрики №41–80 с нормализованными полями и внешними источниками.</p><button onclick="dlCsv('metrics')">Скачать metrics.csv</button></section>
+  <section class="card c4"><h2>04 · БУФЕР</h2><p>Тот же Markdown одним кликом — для вставки в Confluence или git.</p><button onclick="copyMd()">Скопировать Markdown</button></section>
+</main>
+<p class="hint" id="hint">CSV уходят с разделителем «;» и BOM UTF-8 — Excel открывает без танцев.</p>
+
+<script id="md-src" type="text/plain">
+# Справочник: журнал событий листа ожидания плановой госпитализации (ЛОГ)
+
+## 0. Паспорт объекта
+| Параметр | Значение |
+|---|---|
+| Объект | Журнал событий листа ожидания плановой госпитализации (ЛОГ) |
+| Зерно | 1 строка = 1 событие случая (ehr_case_id) |
+| Ключи | ehr_case_id (случай), emias_id (человек), facility_id (больница) |
+| Таймзона | europe/moscow для event_date, row_ts, hosp_plan_dt, leave_plan_dt |
+| Объём | 30 полей, из них 26 nullable; гарантированно заполнены только 4 поля каркаса |
+| Происхождение | каталог данных московского контура (emias_id из ЕРП, mm.people) |
+| Словарь событий | 8 значений поля event, см. раздел 5 |
+| Владелец | _заполнить_ |
+| Обновлено | 2026-12-08 |
+
+## 1. Перепись типов
+| Тип | Nullable | Кол-во | Поля |
+|---|---|---|---|
+| int64 | нет | 1 | facility_id |
+| string | нет | 1 | event |
+| datetime<'europe/moscow'> | нет | 2 | event_date, row_ts |
+| int64 | да | 2 | emias_id, patient_id |
+| string | да | 19 | sex, erz_number, hosp_plan_diag, hosp_plan_department, hosp_plan_bed_profile, ward_name, doctor_emp_id, is_first_hosp, queue_num, refer_company_med_id, refer_vrach_spec_name, refer_cause, description, pay_type, pay_comment_name, vmp, vmp_group_name, vmp_num, emp_id_changed |
+| datetime<'europe/moscow'> | да | 2 | hosp_plan_dt, leave_plan_dt |
+| date32 | да | 2 | birth, vmp_ticket_dt |
+| uuid | да | 1 | ehr_case_id |
+
+## 2. Паспорт полей
+| Поле | Тип каталога | Nullable | Блок | Базовый факт | Домен и роль ключа |
+|---|---|---|---|---|---|
+| facility_id | int64 | нет | Каркас | какая больница | справочник МО (muid); not-null ключ |
+| event | string | нет | Каркас | что произошло, 8 типов | словарь 8 значений, см. раздел 5 |
+| event_date | datetime<'europe/moscow'> | нет | Каркас | когда произошло, бизнес-время | пара с row_ts ловит ретро-правки |
+| row_ts | datetime<'europe/moscow'> | нет | Каркас | когда записано в БД | техническое время записи |
+| ehr_case_id | nullable<uuid> | да | Каркас | склейка событий в случай | join-ключ к витрине движения коек |
+| emp_id_changed | nullable<string> | да | Каркас | кто нажал | справочник сотрудников |
+| description | nullable<string> | да | Каркас | почему, свободный текст | свободный текст, «почерк заметок» |
+| emias_id | nullable<int64> | да | Пациент | мастер-ключ человека | ЕРП (mm.people), смежная витрина лечений |
+| patient_id | nullable<int64> | да | Пациент | внутренний ID с подстановкой | mm.people.patientid; подстановка из erz_number |
+| erz_number | nullable<string> | да | Пациент | ID застрахованного (ЕРЗЛ) | регистр застрахованных; фолбэк people_id |
+| birth | nullable<date32> | да | Пациент | дата рождения, отсюда возраст | возрастные группы |
+| sex | nullable<string> | да | Пациент | пол, 1 или 2 | '1' мужской, '2' женский |
+| refer_company_med_id | nullable<string> | да | Направление | кто направил | справочник направивших МО |
+| refer_vrach_spec_name | nullable<string> | да | Направление | специальность направившего | открытый словарь |
+| refer_cause | nullable<string> | да | Направление | обоснование направления | свободный текст |
+| hosp_plan_dt | nullable<datetime<'europe/moscow'>> | да | План | плановая дата койки | целевая дата госпитализации |
+| leave_plan_dt | nullable<datetime<'europe/moscow'>> | да | План | плановая выписка | пара с hosp_plan_dt даёт койко-дни |
+| hosp_plan_department | nullable<string> | да | План | отделение | справочник подразделений |
+| hosp_plan_bed_profile | nullable<string> | да | План | профиль койки | справочник профилей + койко-фонд |
+| hosp_plan_diag | nullable<string> | да | План | диагноз МКБ-10 | справочник МКБ-10 |
+| ward_name | nullable<string> | да | План | палата | открытый словарь |
+| doctor_emp_id | nullable<string> | да | План | лечащий врач | справочник сотрудников |
+| is_first_hosp | nullable<string> | да | План | первичная или повторная | первичная / повторная в текущем году |
+| queue_num | nullable<string> | да | План | номер очереди | позиция в очереди |
+| pay_type | nullable<string> | да | Деньги | источник оплаты | справочник источников оплаты; значения открыты |
+| pay_comment_name | nullable<string> | да | Деньги | вид бюджета | значения открыты |
+| vmp | nullable<string> | да | Деньги | признак ВМП | флаг, значения открыты |
+| vmp_group_name | nullable<string> | да | Деньги | группа ВМП | открытый словарь |
+| vmp_num | nullable<string> | да | Деньги | номер талона | регистр талонов ВМП |
+| vmp_ticket_dt | nullable<date32> | да | Деньги | дата талона | пара с event_date: срок талон→койка |
+
+## 3. Карта алиасов
+| Алиас в метриках | Полное имя поля | Где встречен |
+|---|---|---|
+| diag | hosp_plan_diag | 41, 42, 45, 50, 63, 77, 78 |
+| department | hosp_plan_department | 41, 65, 79 |
+| bed_profile | hosp_plan_bed_profile | 54, 55 |
+| refer | refer_company_med_id | 48, 49, 75 |
+| даты | event_date + hosp_plan_dt + leave_plan_dt | 46, 54, 56, 57 |
+| врач | doctor_emp_id | 46, 47 |
+| emp_id | emp_id_changed | 65–68 |
+| талон ВМП | vmp_num + vmp_ticket_dt | 59, 61 |
+| загрузки, beds | вне журнала: витрина койко-фонда и загрузки | 70, 80 |
+
+## 4. Связки и join'ы
+| Ключ | Тип у нас | Куда join | Что даёт | Потребители |
+|---|---|---|---|---|
+| ehr_case_id | nullable<uuid> | витрина движения коек; внутри журнала склейка событий в случай | случай как цепочка событий | схемы «приписка койка», «обход очереди», «обнуление очереди» |
+| emias_id | nullable<int64> | ЕРП (mm.people), смежная витрина лечений | человек сквозь годы и больницы | метрики 62–64, 72, 74; схемы «короткие госпитализации», «мёртвые души» |
+| patient_id | nullable<int64> | mm.people (patientid) | внутренний контур пациента | интеграционные фолбэки |
+| erz_number | nullable<string> | регистр застрахованных (ЕРЗЛ) | страховой статус | проверка страховых коллизий |
+| facility_id | int64 | справочник медорганизаций (muid) | какая больница | метрики 72, 74 |
+| refer_company_med_id | nullable<string> | справочник направивших МО | источник потока | метрики 48, 49, 73, 75; схема «договорённость с поликлиникой» |
+| doctor_emp_id | nullable<string> | справочник сотрудников | лечащий врач | метрики 46, 47 |
+| emp_id_changed | nullable<string> | справочник сотрудников | кто нажал кнопку | метрики 65–68; схемы «продажа места», «обнуление очереди» |
+| hosp_plan_diag | nullable<string> | справочник МКБ-10 | диагноз и его группы | метрики 41, 42, 45, 50, 63, 77, 78; схемы 1, 4, 5 |
+| hosp_plan_department | nullable<string> | справочник подразделений | отделение | метрики 41, 65, 79 |
+| hosp_plan_bed_profile | nullable<string> | справочник профилей + койко-фонд | профиль и его фонд | метрики 54, 55, 70, 80 |
+| pay_type | nullable<string> | справочник источников оплаты | тариф и деньги | метрики 42, 49, 57, 58, 76, 78; схема «подмена тарифа» |
+| vmp_num, vmp_ticket_dt | nullable<string>, nullable<date32> | регистр талонов ВМП | квоты | метрики 59–61; схема «подмена тарифа» |
+| пара event_date / row_ts | datetime | внутренний сравнительный ключ, не join | бизнес-время против времени записи: ретро-правки и задержки | метрика 68, детекторы схем |
+
+## 5. Домены значений
+| Поле | Значение | Смысл |
+|---|---|---|
+| event | Добавлен в ЛОГ | внесение пациента в лист ожидания без плановой даты |
+| event | Запланирован в ЛОГ | выбрана плановая дата госпитализации в листе ожидания |
+| event | Внесены изменения | изменена плановая дата, отделение, диагноз или профиль койки |
+| event | Создано обращение в ПО | регистрация пациента в приёмном отделении |
+| event | Вернулся в ПО | отмена госпитализации после размещения на койку, возврат в обратившиеся |
+| event | Отмена запланированной госпитализации | отмена госпитализации из листа ожидания для запланированного пациента |
+| event | Удаление плановой даты | удаление плановой даты после отмены госпитализации в листе ожидания |
+| event | Удален из ЛОГ | полное удаление пациента из листа ожидания |
+| sex | '1' / '2' | мужской / женский |
+| is_first_hosp | первичная / повторная | госпитализация в текущем году |
+| pay_type, pay_comment_name, vmp, vmp_group_name, ward_name, refer_vrach_spec_name | значения не раскрыты каталогом | открытые словари, запросить у владельца источника |
+
+## 6. Матрица метрик (41–80)
+| № | Метрика | Формальная суть | Поля нормализованные | Категория | Внешний источник |
+|---|---|---|---|---|---|
+| 41 | Ожидание с поправкой на диагноз | медиана ожидания внутри одного диагноза и отделения | event_date, hosp_plan_diag, hosp_plan_department | Время | — |
+| 42 | Эффект оплаты на срок | разница ожидания платно и ОМС внутри одного диагноза | pay_type, event_date, hosp_plan_diag | Деньги | — |
+| 43 | Эффект первичности | разница ожидания повторных и первичных | is_first_hosp, event_date | Пациент | — |
+| 44 | Возрастной градиент | ожидание по возрастным группам | birth, event_date | Пациент | — |
+| 45 | Половой градиент | ожидание по sex внутри диагноза | sex, event_date, hosp_plan_diag | Пациент | — |
+| 46 | Разброс врачей по сроку плана | плановые дни по врачу внутри диагноза | doctor_emp_id, hosp_plan_diag, hosp_plan_dt | Люди | — |
+| 47 | Разброс врачей по ожиданию | ожидание по лечащему врачу | doctor_emp_id, event_date | Люди | — |
+| 48 | Качество источника | конверсия и отмены по источнику | refer_company_med_id, event | Сеть | — |
+| 49 | Микс источника | тарифный состав по источнику | refer_company_med_id, pay_type | Сеть | — |
+| 50 | Сезонность потока | объём по месяцам и диагнозу | event_date, hosp_plan_diag | Ритмы | — |
+| 51 | День недели явки | распределение явок по дням недели | event_date | Ритмы | — |
+| 52 | Праздничный эффект | отмены у дат рядом с праздником | hosp_plan_dt, event | Ритмы | — |
+| 53 | Конец месяца | всплеск госпитализаций в последние дни месяца | event_date | Ритмы | — |
+| 54 | Загрузка по профилю и неделе | койко-дни по профилю и неделе | hosp_plan_bed_profile, hosp_plan_dt, leave_plan_dt | Койки | — |
+| 55 | Простой профиля | зазор между выпиской и следующей койкой профиля | leave_plan_dt, hosp_plan_dt, hosp_plan_bed_profile | Койки | — |
+| 56 | Бронь впустую | неявки, умноженные на плановые дни | event, hosp_plan_dt, leave_plan_dt | Койки | — |
+| 57 | Потери поздних отмен | отмены за 48 ч, умноженные на дни и тариф | event, hosp_plan_dt, pay_type | Деньги | справочник цен тарифов |
+| 58 | Деньги спящих | оценка койко-дней спящих, умноженная на тариф | hosp_plan_dt, pay_type | Деньги | справочник цен тарифов |
+| 59 | Исполнение квот | ВМП госпитализировано делить на талоны | vmp, event | Деньги | — |
+| 60 | Сезон квот | ВМП по месяцам | vmp, event_date | Деньги | — |
+| 61 | Срок талон по группе | талон до койки по vmp_group_name | vmp_group_name, vmp_ticket_dt, event_date | Деньги | — |
+| 62 | Повторные за год | случаи на emias_id за год | emias_id, event_date | Пациент | — |
+| 63 | Цепочки диагнозов | последовательность диагнозов у пациента | emias_id, hosp_plan_diag, event_date | Пациент | — |
+| 64 | Двойники активные | один emias_id в двух активных случаях | emias_id, event | Пациент | — |
+| 65 | Концентрация действий | доля событий на emp_id в отделении | emp_id_changed, hosp_plan_department | Люди | — |
+| 66 | Нагрузка против ошибок | объём событий и аномалии на сотрудника | emp_id_changed, event | Люди | — |
+| 67 | Почерк заметок | стиль description по сотруднику | description, emp_id_changed | Люди | — |
+| 68 | Почерк времени | интервалы между событиями сотрудника | event_date, emp_id_changed, row_ts | Люди | — |
+| 69 | Прогноз неявки | правило: переносов не менее 2 и пакетная запись | event, event_date | Поток | — |
+| 70 | Прогноз перегруза | загрузка недели против фонда | внешние: загрузки, beds | Койки | витрина койко-фонда и загрузки |
+| 71 | Прогноз сна | вероятность остаться без даты по возрасту очереди | event_date, hosp_plan_dt | Поток | — |
+| 72 | Утечка пациентов | тот же emias_id в другой больнице | emias_id, facility_id | Сеть | — |
+| 73 | Поликлиника-хаб | доля потока от одного источника | refer_company_med_id | Сеть | — |
+| 74 | Очередь-шопинг | один пациент в очередях нескольких больниц | emias_id, facility_id | Сеть | — |
+| 75 | Ценность партнёра | источник, микс и отмены | refer_company_med_id, pay_type, event | Сеть | — |
+| 76 | Сдвиг оплаты | доля ДМС и платно по месяцам | pay_type, event_date | Деньги | — |
+| 77 | Неудовлетворённый спрос | рост ожидания по диагнозу | event_date, hosp_plan_diag | Стратегия | — |
+| 78 | Арбитраж тарифа | один диагноз, разные источники, разница цены | hosp_plan_diag, pay_type | Деньги | справочник цен тарифов |
+| 79 | Две очереди внутри отделения | два пика на гистограмме ожидания | event_date, hosp_plan_department | Поток | — |
+| 80 | Скрытый фонд | динамика ожидания при падении загрузки | event_date, внешние: загрузки | Койки | витрина койко-фонда и загрузки |
+
+## 7. Карточки схем
+| Схема | След в данных | Поля и join'ы проверки | Статус детектора |
+|---|---|---|---|
+| Продажа места в очереди | турбо-случаи, один emp_id, ОМС при этом ждёт | hosp_plan_diag и event_date для сравнения сроков, emp_id_changed кто ускоряет | построить |
+| Приписка «койка» | в ЛОГ обращение в ПО есть, в стационаре койки нет | join по ehr_case_id с витриной движения коек | построить |
+| Обход очереди | в стационаре пациент есть, в ЛОГ случая нет | обратный join по ehr_case_id с витриной движения | построить |
+| Подмена тарифа | диагноз или pay_type меняется на дороже; талон ВМП после койки | первое против последнего значения hosp_plan_diag и pay_type; vmp_ticket_dt против event_date | построить |
+| Короткие госпитализации ради счёта | один пациент, много случаев за год, по 1 дню | счёт по emias_id; дни против нормы диагноза | построить |
+| Обнуление очереди | удалили и создали тот же случай за 14 дней | event, event_date, ehr_case_id | детектор уже есть |
+| Договорённость с поликлиникой | один источник даёт турбо-долю выше остальных | refer_company_med_id и доля быстрых внутри hosp_plan_diag | построить |
+| Мёртвые души | случай открыт 90+ дней, человек лечился в другом месте | emias_id, сверка с ЕРП и смежной витриной | построить |
+
+## 8. Пробелы и открытые вопросы
+| Вопрос | Почему важен | Владелец |
+|---|---|---|
+| Значения pay_type, pay_comment_name, vmp, vmp_group_name не раскрыты каталогом | на них смотрят метрики 42, 49, 57–61, 76, 78 и схема подмены тарифа | _заполнить_ |
+| 26 из 30 полей nullable | любая метрика обязана переживать пустоту, иначе цифры пляшут | _заполнить_ |
+| Метрики 70 и 80 требуют внешней витрины койко-фонда и загрузки | без неё прогноз перегруза и скрытый фонд не считать | _заполнить_ |
+| Схемы 2 и 3 требуют витрину движения коек, схема 8 требует ЕРП и смежную витрину | без join'ов детекторы слепы | _заполнить_ |
+| ward_name и refer_vrach_spec_name — открытые словари неизвестного качества | группировки по ним могут рассыпаться | _заполнить_ |
+| Владелец журнала и частота обновления не зафиксированы | справочник без владельца устаревает молча | _заполнить_ |
+</script>
+
+<script>
+const MD=document.getElementById('md-src').textContent.replace(/^\n/,'').trim();
+const HINT=document.getElementById('hint');
+function save(name,content,mime){const b=new Blob([content],{type:mime});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),500);}
+function dlMd(){save('LOG_waitlist_data_dictionary.md',MD,'text/markdown;charset=utf-8');flash('Справочник .md уехал в загрузки');}
+function sectionCsv(heading){const lines=MD.split('\n');let on=false,out=[];for(const l of lines){if(/^##\s/.test(l)){on=(l.trim()===heading);continue;}if(on&&l.trim().startsWith('|')){const t=l.trim();const cells=t.split('|').slice(1,-1).map(s=>s.trim());if(cells.length&&cells.every(c=>/^[-:]+$/.test(c)))continue;out.push(cells.map(c=>'"'+c.replace(/"/g,'""')+'"').join(';'));}}return '\uFEFF'+out.join('\r\n');}
+function dlCsv(kind){if(kind==='fields'){save('LOG_fields.csv',sectionCsv('## 2. Паспорт полей'),'text/csv;charset=utf-8');flash('fields.csv: 30 полей уехали в загрузки');}else{save('LOG_metrics_41_80.csv',sectionCsv('## 6. Матрица метрик (41–80)'),'text/csv;charset=utf-8');flash('metrics.csv: 40 метрик уехали в загрузки');}}
+function copyMd(){navigator.clipboard.writeText(MD).then(()=>flash('Markdown в буфере, можно вставлять в Confluence'));}
+function flash(t){HINT.textContent=t;HINT.classList.add('ok');setTimeout(()=>{HINT.classList.remove('ok');HINT.textContent='CSV уходят с разделителем «;» и BOM UTF-8 — Excel открывает без танцев.';},2600);}
+</script>
+</body>
+</html>

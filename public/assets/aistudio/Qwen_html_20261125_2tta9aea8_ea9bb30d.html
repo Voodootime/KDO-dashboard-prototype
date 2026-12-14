@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛОГ · Пульс плановой госпитализации — ГКБ №52</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F5F9; --card:#FFFFFF; --ink:#0D1B2A; --muted:#5C6B7E; --line:#E2E8F1;
+  --acc:#0E7E74; --acc-soft:#E1F0EE; --bad:#C2413B; --warn:#B7791F; --vio:#6D5BD0;
+  --blue:#2F6FED; --mag:#B04A98; --slate:#8A94A6; --vio-soft:#ECE9F8;
+  --sh:0 1px 2px rgba(13,27,42,.05),0 10px 28px rgba(13,27,42,.08);
+  --sh2:0 2px 4px rgba(13,27,42,.06),0 20px 48px rgba(13,27,42,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 24px 64px}
+.num,table td,.kpi-v{font-variant-numeric:tabular-nums}
+/* ---------- HERO ---------- */
+.hero{position:relative;background:var(--ink);color:#fff;border-radius:20px;padding:32px 36px 92px;overflow:hidden;box-shadow:var(--sh2)}
+.hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+.orb{position:absolute;width:420px;height:420px;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none}
+.orb.a{background:#0E7E74;top:-180px;right:-80px}
+.orb.b{background:#2F6FED;bottom:-260px;left:22%;opacity:.3}
+.hero-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9FB2C8;display:flex;align-items:center;gap:10px}
+.eyebrow .fid{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:3px 10px;border-radius:999px;letter-spacing:.04em;cursor:default}
+h1{font-size:clamp(26px,3.4vw,40px);font-weight:800;letter-spacing:-.02em;margin:10px 0 6px}
+.hero-sub{color:#AEBFD4;font-size:13px;max-width:640px}
+.live{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#2FD4A7;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,212,167,.5)}55%{box-shadow:0 0 0 7px rgba(47,212,167,0)}}
+.controls{position:relative;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.seg{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:#B9C7DA;font:600 12px 'Inter';padding:7px 14px;border-radius:8px;cursor:pointer;transition:all .25s}
+.seg button.on{background:#fff;color:var(--ink)}
+.fchips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{display:flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#DCE6F2;font:600 12px 'Inter';padding:7px 13px;border-radius:999px;cursor:pointer;transition:all .25s}
+.fchip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.fchip:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.fchip.on{background:#fff;color:var(--ink);border-color:#fff}
+/* ---------- GRID / CARDS ---------- */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.kpis{margin-top:-64px;position:relative;z-index:3;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:20px;position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.overlap-l{margin-left:-28px;z-index:4;box-shadow:var(--sh2)}
+.kpi-l{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.kpi-v{font-size:clamp(28px,2.6vw,42px);font-weight:800;letter-spacing:-.02em;margin:8px 0 2px;line-height:1.05}
+.kpi-s{font-size:12px;color:var(--muted)}
+.kpi-card.sleep{background:linear-gradient(135deg,#fff 55%,var(--vio-soft));border-color:#D9D2F0}
+.kpi-card.sleep .kpi-v{color:var(--vio)}
+.moon{width:18px;height:18px;flex:none}
+.spark{position:absolute;right:16px;bottom:14px;opacity:.9}
+.sec{position:relative;display:flex;align-items:baseline;gap:14px;margin:44px 0 16px;padding-left:4px}
+.sec .gnum{position:absolute;top:-34px;left:-10px;font-size:88px;font-weight:800;color:#E7ECF4;z-index:0;letter-spacing:-.04em;user-select:none;line-height:1}
+.sec h2{position:relative;z-index:1;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.sec .hint{position:relative;z-index:1;font-size:12px;color:var(--muted)}
+.card h3{font-size:14px;font-weight:700;margin-bottom:2px}
+.card .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.src{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:10px;color:var(--slate);letter-spacing:.02em}
+.src b{color:var(--muted);font-weight:600}
+.chart{width:100%}
+.chart svg{width:100%;height:auto;display:block}
+.swap{animation:swap .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(18px)}
+.rv.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+/* ---------- WIDGET BITS ---------- */
+.statrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--muted)}
+.stat b{display:block;font-size:17px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.stat.acc b{color:var(--acc)}.stat.vio b{color:var(--vio)}.stat.bad b{color:var(--bad)}.stat.warn b{color:var(--warn)}
+.evrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--paper)}
+.evrow:last-child{border:0}
+.evrow .en{flex:1;font-size:12px;font-weight:500}
+.evrow .bar{height:6px;border-radius:3px;background:var(--paper);width:110px;overflow:hidden;flex:none}
+.evrow .bar i{display:block;height:100%;border-radius:3px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.evrow .cnt{font-size:12px;font-weight:700;width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.edot{width:9px;height:9px;border-radius:3px;flex:none}
+table.scale{width:100%;border-collapse:collapse;font-size:12.5px}
+table.scale th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--slate);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.scale th:first-child{text-align:left}
+table.scale td{padding:9px 8px;border-bottom:1px solid var(--paper);text-align:right;font-weight:600}
+table.scale td:first-child{text-align:left;font-weight:600}
+table.scale tr.row{cursor:pointer;transition:background .2s}
+table.scale tr.row:hover{background:var(--paper)}
+table.scale tr.row.on{background:var(--acc-soft)}
+.dname{display:flex;align-items:center;gap:8px}
+.dname i{width:9px;height:9px;border-radius:50%;flex:none}
+.minibar{display:inline-block;vertical-align:middle;height:6px;border-radius:3px;background:var(--acc-soft);width:72px;margin-right:8px;overflow:hidden}
+.minibar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
+.pill.vio{background:var(--vio-soft);color:var(--vio)}
+.pill.bad{background:#F9E9E7;color:var(--bad)}
+.pill.acc{background:var(--acc-soft);color:var(--acc)}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:12px}
+.legend .lr{display:flex;align-items:center;gap:8px}
+.legend .lr i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend .lr b{margin-left:auto;font-variant-numeric:tabular-nums}
+.payflex{display:flex;gap:18px;align-items:center}
+.payflex .chart{flex:0 0 46%}
+.vmpbar{height:10px;border-radius:5px;background:var(--paper);overflow:hidden;margin:8px 0 4px}
+.vmpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),#9C8FE8);border-radius:5px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.refrow{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:12px}
+.refrow .rn{width:88px;font-weight:600;flex:none}
+.refrow .rb{flex:1;height:8px;background:var(--paper);border-radius:4px;overflow:hidden}
+.refrow .rb i{display:block;height:100%;border-radius:4px;background:var(--blue);transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.sleeprow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--paper);font-size:12px}
+.sleeprow:last-of-type{border:0}
+.sleeprow .sid{font-weight:700;font-variant-numeric:tabular-nums}
+.sleeprow .meta{color:var(--muted);flex:1}
+.sleeprow .wd{font-weight:800;color:var(--vio);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dxchip{font-size:10px;font-weight:700;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted)}
+.deep-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.deep-head h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.avs{display:flex;padding-left:10px}
+.av{width:36px;height:36px;border-radius:50%;border:2px solid #fff;margin-left:-10px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;box-shadow:var(--sh)}
+.deep-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:24px}
+.dg-t{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--slate);margin-bottom:10px}
+.docrow{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:12px}
+.docrow .dn{width:130px;font-weight:600;flex:none}
+.docrow .db{flex:1;height:8px;background:var(--paper);border-radius:4px;overflow:hidden}
+.docrow .db i{display:block;height:100%;border-radius:4px;transition:width .8s}
+.feed{max-height:380px;overflow:hidden;position:relative}
+.frow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--paper);font-size:12px;animation:fin .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes fin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.frow .ft{color:var(--slate);font-variant-numeric:tabular-nums;width:64px;flex:none}
+.badge{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff;white-space:nowrap;flex:none}
+.frow .fd{display:flex;align-items:center;gap:6px;width:150px;flex:none;color:var(--muted);font-weight:600}
+.frow .fd i{width:8px;height:8px;border-radius:50%}
+.frow .fc{font-size:10.5px;color:var(--slate);background:var(--paper);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.frow .lag{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.frow .fdesc{font-style:italic;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.techline{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted);align-items:center}
+.techline .tc{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:600}
+/* ---------- ANATOMY ---------- */
+.blocks{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.block .bh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;margin-bottom:10px}
+.block .bh i{width:10px;height:10px;border-radius:3px}
+.block .bh span{margin-left:auto;color:var(--slate);font-weight:600;font-size:11px}
+.f{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font-size:11.5px;font-weight:600;margin-bottom:6px;cursor:default;transition:all .25s;background:#fff}
+.f .t{margin-left:auto;font-size:9.5px;color:var(--slate);font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.f .nn{color:var(--acc);font-weight:800}
+.f.lit{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);transform:translateX(3px)}
+.f.dim{opacity:.32}
+.card.glow{outline:2px solid var(--acc);outline-offset:2px}
+.flow{stroke-dasharray:3 9;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.foot{margin-top:40px;font-size:12px;color:var(--muted);display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.foot .fc2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--sh)}
+.foot b{color:var(--ink)}
+#tt{position:fixed;z-index:99;background:var(--ink);color:#fff;font-size:12px;line-height:1.5;padding:9px 12px;border-radius:10px;box-shadow:var(--sh2);pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 12px)) scale(.96);transition:opacity .18s,transform .18s;max-width:280px}
+#tt.on{opacity:1;transform:translate(-50%,calc(-100% - 12px)) scale(1)}
+#tt b{color:#7FE3D2}
+@media (max-width:1120px){
+  .kpis .card{grid-column:span 6!important}
+  .s3,.s4,.s5{grid-column:span 6}.s7,.s8{grid-column:span 12}
+  .overlap-l{margin-left:0}
+  .deep-grid{grid-template-columns:1fr 1fr}
+  .blocks{grid-template-columns:repeat(3,1fr)}
+  .foot{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .kpis .card{grid-column:span 12!important}
+  .s3,.s4,.s5,.s7,.s8{grid-column:span 12}
+  .hero{padding:24px 20px 84px}
+  .deep-grid{grid-template-columns:1fr}
+  .blocks{grid-template-columns:1fr 1fr}
+  .kpis{margin-top:-56px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="orb a"></div><div class="orb b"></div>
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">ГКБ №52 ДЗМ <span class="fid" id="fidChip">facility_id · 1052</span> <span>витрина ЛОГ · ClickHouse</span></div>
+        <h1>Пульс плановой госпитализации</h1>
+        <div class="hero-sub">Журнал событий листа ожидания: одна строка — одно событие. 30 полей, 5 смысловых блоков, один случай пациента — от направления до койки.</div>
+      </div>
+      <div class="live"><span class="dot"></span><span id="clock">--:--:--</span><span style="color:#9FB2C8">МСК</span></div>
+    </div>
+    <div class="controls">
+      <div class="seg" id="periodSeg"></div>
+      <div class="fchips" id="focusChips"></div>
+    </div>
+  </header>
+
+  <div class="grid kpis">
+    <div class="card s3 kpi-card rv" data-fields="event,event_date,ehr_case_id">
+      <div class="kpi-l">Активная очередь</div>
+      <div class="kpi-v num" id="kQueue">0</div>
+      <div class="kpi-s">случаев в ЛОГ · поток за 12 нед →</div>
+      <svg class="spark" id="kSpark" width="120" height="36" viewBox="0 0 120 36" role="img" aria-label="Поток добавлений в ЛОГ по неделям"></svg>
+    </div>
+    <div class="card s3 kpi-card sleep rv" data-fields="event,hosp_plan_dt,queue_num,emias_id">
+      <div class="kpi-l"><svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="#6D5BD0"/></svg>Спящая красавица</div>
+      <div class="kpi-v num" id="kSleep">0</div>
+      <div class="kpi-s">без плановой даты · ждут пробуждения</div>
+    </div>
+    <div class="card kpi-card rv" style="grid-column:span 2" data-fields="hosp_plan_dt,leave_plan_dt">
+      <div class="kpi-l">План ≤ 14 дней</div>
+      <div class="kpi-v num" id="kPlan">0</div>
+      <div class="kpi-s">госпитализаций назначено</div>
+    </div>
+    <div class="card kpi-card rv" style="grid-column:span 2" data-fields="event,event_date">
+      <div class="kpi-l">Конверсия в ПО</div>
+      <div class="kpi-v num" id="kConv">0%</div>
+      <div class="kpi-s">добавлен → приёмное отд.</div>
+    </div>
+    <div class="card kpi-card rv" style="grid-column:span 2" data-fields="event_date,hosp_plan_dt">
+      <div class="kpi-l">Медиана ожидания</div>
+      <div class="kpi-v num" id="kWait">0</div>
+      <div class="kpi-s">дней · добавлен → койка</div>
+    </div>
+  </div>
+
+  <div class="sec rv"><span class="gnum">01</span><h2>Путь пациента</h2><span class="hint">воронка ЛОГ и где она протекает</span></div>
+  <div class="grid">
+    <div class="card s8 rv" data-fields="event,event_date,ehr_case_id,facility_id">
+      <h3>Воронка: от направления до койки</h3>
+      <div class="sub">толщина потока ∝ числу случаев · потери стекают вниз · наведите на поток</div>
+      <div class="chart" id="funnel"></div>
+    </div>
+    <div class="card s4 rv" data-fields="event,emp_id_changed,description">
+      <h3>Словарь событий</h3>
+      <div class="sub">все 8 типов журнала · частота за период</div>
+      <div id="evdict"></div>
+    </div>
+  </div>
+
+  <div class="sec rv"><span class="gnum">02</span><h2>Сроки и качество плана</h2><span class="hint">сколько ждут и как часто план переносится</span></div>
+  <div class="grid">
+    <div class="card s5 rv" data-fields="event_date,hosp_plan_dt,hosp_plan_department">
+      <h3>Распределение ожидания</h3>
+      <div class="sub">дни от «Добавлен в ЛОГ» до койки · госпитализированные</div>
+      <div class="statrow" id="histStats"></div>
+      <div class="chart" id="hist"></div>
+    </div>
+    <div class="card s4 rv" data-fields="hosp_plan_department,event_date">
+      <h3>Ожидание по отделениям</h3>
+      <div class="sub">q1–q3, медиана, p90 · клик — фокус отделения</div>
+      <div class="chart" id="boxes"></div>
+    </div>
+    <div class="card s3 rv" data-fields="event,hosp_plan_dt,event_date">
+      <h3>Точность плана</h3>
+      <div class="sub">койка в ±1 день от первой даты</div>
+      <div class="chart" id="quality"></div>
+      <div class="statrow" id="qStats" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="sec rv"><span class="gnum">03</span><h2>Коечный фонд</h2><span class="hint">спрос, который уже расписан на календарь</span></div>
+  <div class="grid">
+    <div class="card s8 rv" data-fields="hosp_plan_dt,leave_plan_dt,hosp_plan_department,hosp_plan_bed_profile">
+      <h3>Прогноз койко-дней · 8 недель</h3>
+      <div class="sub">Σ (leave_plan_dt − hosp_plan_dt) по неделе поступления · пунктир — фонд 85%</div>
+      <div class="chart" id="capacity"></div>
+    </div>
+    <div class="card s4 overlap-l rv" data-fields="emias_id,patient_id,erz_number,birth,sex,hosp_plan_diag,refer_company_med_id,event_date,queue_num">
+      <h3>Спящая красавица</h3>
+      <div class="sub">дольше всех ждут дату · разбудить — назначить</div>
+      <div id="sleepers"></div>
+      <div class="statrow" id="sleepStats" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="sec rv"><span class="gnum">04</span><h2>Деньги и ВМП</h2><span class="hint">кто платит и как едут квоты</span></div>
+  <div class="grid">
+    <div class="card s4 rv" data-fields="pay_type,pay_comment_name">
+      <h3>Структура оплаты</h3>
+      <div class="sub">случаи за период · наведите на сегмент</div>
+      <div class="payflex"><div class="chart" id="pay"></div><div class="legend" id="payLegend" style="flex:1"></div></div>
+    </div>
+    <div class="card s4 rv" data-fields="vmp,vmp_group_name,vmp_num,vmp_ticket_dt">
+      <h3>ВМП: талоны → койки</h3>
+      <div class="sub">исполнение квот и срок от талона</div>
+      <div id="vmp"></div>
+    </div>
+    <div class="card s4 rv" data-fields="refer_company_med_id,refer_vrach_spec_name,refer_cause">
+      <h3>Источники направлений</h3>
+      <div class="sub">топ МО · конверсия источника в койку</div>
+      <div id="refs"></div>
+    </div>
+  </div>
+
+  <div class="sec rv"><span class="gnum">05</span><h2>Масштаб больницы</h2><span class="hint">все отделения на одном экране · клик по строке — фокус</span></div>
+  <div class="grid">
+    <div class="card s7 rv" data-fields="hosp_plan_department,event,event_date,hosp_plan_dt,leave_plan_dt">
+      <h3>Отделения: сравнение</h3>
+      <div class="sub">очередь, сон, ожидание, конверсия, отмены, загрузка 4 нед</div>
+      <div id="scale"></div>
+    </div>
+    <div class="card s5 rv" data-fields="birth,sex,is_first_hosp">
+      <h3>Кто едет в стационар</h3>
+      <div class="sub">возраст × пол · первичные и повторные за год</div>
+      <div class="chart" id="demo"></div>
+      <div id="firstSplit" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="sec rv"><span class="gnum">06</span><h2>Прицел: отделение</h2><span class="hint" id="deepHint">глубокий разрез выбранного отделения</span></div>
+  <div class="grid">
+    <div class="card s12 rv" data-fields="ward_name,doctor_emp_id,hosp_plan_bed_profile,hosp_plan_diag,queue_num,refer_vrach_spec_name,hosp_plan_dt,leave_plan_dt">
+      <div class="deep-head" id="deepHead"></div>
+      <div class="deep-grid">
+        <div><div class="dg-t">Прогноз занятости коек · 14 дней</div><div class="chart" id="heat"></div><div id="heatLegend" style="font-size:11px;color:var(--muted);margin-top:8px"></div></div>
+        <div><div class="dg-t">Диагнозы · топ МКБ-10</div><div id="deepDx"></div><div class="dg-t" style="margin-top:18px">Очереди и направление</div><div id="deepQueue"></div></div>
+        <div><div class="dg-t">Лечащие врачи · план 30 дней</div><div id="deepDocs"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec rv"><span class="gnum">07</span><h2>Живой журнал событий</h2><span class="hint">сырой поток витрины · наведите, чтобы приостановить</span></div>
+  <div class="grid">
+    <div class="card s12 rv" data-fields="event,event_date,row_ts,emp_id_changed,description,ehr_case_id,facility_id">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span class="dot"></span><h3 style="margin:0">event · event_date · row_ts</h3>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted)" id="feedRate"></span>
+      </div>
+      <div class="feed" id="feed"></div>
+      <div class="techline" id="techline"></div>
+    </div>
+  </div>
+
+  <div class="sec rv"><span class="gnum">08</span><h2>Анатомия витрины</h2><span class="hint">как 30 полей работают вместе · наведите на любой виджет выше — его поля подсветятся здесь</span></div>
+  <div class="grid">
+    <div class="card s12 rv" data-fields="ehr_case_id,emias_id,facility_id,event,hosp_plan_dt,pay_type">
+      <h3>Модель данных: от пациента к событию</h3>
+      <div class="sub">один случай связывает пять блоков · пунктир — путь данных</div>
+      <div class="chart" id="lineage"></div>
+    </div>
+    <div class="card s12 rv">
+      <h3>Все 30 полей · 5 блоков</h3>
+      <div class="sub">Ø — не-nullable (ключевой скелет) · наведите на поле — виджеты-потребители подсветятся</div>
+      <div class="blocks" id="blocks"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="fc2 rv"><b>Демо-данные.</b> 12 000 синтетических случаев, seed фиксирован. Боевое подключение: заменить genCase() выборкой из витрины (паспорт случая по ehr_case_id, argMaxIf по event_date).</div>
+    <div class="fc2 rv"><b>Мастер-ключ пациента — emias_id.</b> patient_id и erz_number — атрибуты с подстановками (people_id), для дедупликации не годятся. ID в списках замаскированы.</div>
+    <div class="fc2 rv"><b>Граница лога — приёмное отделение.</b> «Создано обращение в ПО» ≠ койка: факт размещения и выписки — join со витриной движения стационара. Норматив 30 дней сверьте с терпрограммой.</div>
+  </div>
+</div>
+<div id="tt"></div>
+<script>
+'use strict';
+/* ================= HELPERS ================= */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var rnd=mulberry32(20261125);
+function ri(a,b){return a+Math.floor(rnd()*(b-a+1))}
+function rf(a,b){return a+rnd()*(b-a)}
+function pick(arr){return arr[Math.floor(rnd()*arr.length)]}
+function pickW(arr){var s=0,i;for(i=0;i<arr.length;i++)s+=arr[i].w;var r=rnd()*s;for(i=0;i<arr.length;i++){r-=arr[i].w;if(r<=0)return arr[i]}return arr[arr.length-1]}
+function quantile(sorted,p){if(!sorted.length)return 0;var idx=(sorted.length-1)*p,lo=Math.floor(idx),hi=Math.ceil(idx);return sorted[lo]+(sorted[hi]-sorted[lo])*(idx-lo)}
+function median(arr){var s=arr.slice().sort(function(a,b){return a-b});return quantile(s,.5)}
+var FMT=new Intl.NumberFormat('ru-RU');
+function fi(v){return FMT.format(Math.round(v))}
+function dstr(t){return new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+var DAY=86400000;
+var NOW=new Date();
+var TODAY=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()).getTime();
+/* ================= DICTIONARIES ================= */
+var DEPTS=[
+ {id:'surg',n:'Хирургия',short:'Хирургия',beds:60,c:'#0E7E74',w:.22,los:[4,8],prof:'Хирургические',spec:'хирург',dx:[['K80.2','ЖКБ: камень желчного пузыря'],['K40.9','Паховая грыжа'],['K60.3','Анальная трещина']],doc:['Соколова А. В.','Мельников Д. А.','Крамаренко И. С.']},
+ {id:'card',n:'Кардиология',short:'Кардиология',beds:55,c:'#C2413B',w:.19,los:[6,11],prof:'Кардиологические',spec:'кардиолог',dx:[['I25.1','ИБС: атеросклероз'],['I48.0','Фибрилляция предсердий'],['I34.0','Митральная недостаточность']],doc:['Аверина Е. П.','Литвинов С. Н.','Гусева М. А.']},
+ {id:'trauma',n:'Травматология и ортопедия',short:'Травматология',beds:50,c:'#2F6FED',w:.18,los:[5,10],prof:'Травматологические',spec:'травматолог-ортопед',dx:[['M17.1','Гонартроз III ст.'],['M16.1','Коксартроз II–III ст.'],['M23.2','Повреждение мениска']],doc:['Орлов П. К.','Савельева Н. В.','Ткачук А. А.']},
+ {id:'uro',n:'Урология',short:'Урология',beds:30,c:'#B7791F',w:.14,los:[3,7],prof:'Урологические',spec:'уролог',dx:[['N20.0','Камень почки'],['N40','ДГПЖ'],['N13.2','Гидронефроз с камнем']],doc:['Белов Р. С.','Ким В. О.']},
+ {id:'gyn',n:'Гинекология',short:'Гинекология',beds:40,c:'#B04A98',w:.15,los:[3,6],prof:'Гинекологические',spec:'акушер-гинеколог',dx:[['D25.9','Миома матки'],['N81.4','Пролапс тазовых органов'],['N83.2','Киста яичника']],doc:['Романова О. Л.','Штерн А. Б.','Царёва Л. И.']},
+ {id:'neuro',n:'Неврология',short:'Неврология',beds:45,c:'#6D5BD0',w:.12,los:[7,12],prof:'Неврологические',spec:'невролог',dx:[['G45.9','Транзиторная ишемическая атака'],['G56.0','Синдром запястного канала'],['I67.9','Хроническая ишемия мозга']],doc:['Эйхенвальд К. М.','Носова Т. В.']}
+];
+var DMAP={};DEPTS.forEach(function(d){DMAP[d.id]=d});
+var ORGS=[{n:'ГП №5',w:.20},{n:'ГП №23',w:.16},{n:'ГП №62',w:.14},{n:'КДЦ №1',w:.13},{n:'ГП №107',w:.12},{n:'ГП №195',w:.10},{n:'ЖК №8',w:.08},{n:'ГП №210',w:.07}];
+var PAYS=[{n:'ОМС',w:.66,c:'#2F6FED',cm:'ОМС — базовая программа'},{n:'ВМП',w:.14,c:'#6D5BD0',cm:'ВМП — раздел II'},{n:'ДМС',w:.09,c:'#0E7E74',cm:'ДМС — СОГАЗ'},{n:'Платные услуги',w:.06,c:'#B7791F',cm:'Платный договор'},{n:'Бюджет',w:.05,c:'#8A94A6',cm:'Бюджет г. Москвы'}];
+var VMPG=['Эндопротезирование крупных суставов','Эндоваскулярные вмешательства','Аортокоронарное шунтирование','Хирургия сложных грыж'];
+var CAUSES=['Плановое оперативное лечение','Консервативное лечение','Дообследование','Реконструктивное лечение','Коррекция терапии'];
+var DESCS=['Перенос по просьбе пациента','Освобождение койки','Изменение профиля койки','Уточнение диагноза','Смена лечащего врача','Резерв операционной'];
+var EV={add:{n:'Добавлен в ЛОГ',c:'#5C6B7E'},sched:{n:'Запланирован в ЛОГ',c:'#0E7E74'},chg:{n:'Внесены изменения',c:'#B7791F'},po:{n:'Создано обращение в ПО',c:'#2F6FED'},ret:{n:'Вернулся в ПО',c:'#C2413B'},cancel:{n:'Отмена запланированной госпитализации',c:'#C2413B'},undate:{n:'Удаление плановой даты',c:'#8A94A6'},del:{n:'Удален из ЛОГ',c:'#0D1B2A'}};
+var EVKEYS=['add','sched','chg','po','ret','cancel','undate','del'];
+var FIELDS=[
+ ['facility_id','int64',1,'event'],['event','string',1,'event'],['event_date','datetime',1,'event'],['row_ts','datetime',1,'event'],['ehr_case_id','uuid',0,'event'],['emp_id_changed','string',0,'event'],['description','string',0,'event'],
+ ['emias_id','int64',0,'patient'],['patient_id','int64',0,'patient'],['erz_number','string',0,'patient'],['birth','date32',0,'patient'],['sex','string',0,'patient'],
+ ['refer_company_med_id','string',0,'refer'],['refer_vrach_spec_name','string',0,'refer'],['refer_cause','string',0,'refer'],
+ ['hosp_plan_dt','datetime',0,'plan'],['leave_plan_dt','datetime',0,'plan'],['hosp_plan_department','string',0,'plan'],['hosp_plan_bed_profile','string',0,'plan'],['hosp_plan_diag','string',0,'plan'],['ward_name','string',0,'plan'],['doctor_emp_id','string',0,'plan'],['is_first_hosp','string',0,'plan'],['queue_num','string',0,'plan'],
+ ['pay_type','string',0,'pay'],['pay_comment_name','string',0,'pay'],['vmp','string',0,'pay'],['vmp_group_name','string',0,'pay'],['vmp_num','string',0,'pay'],['vmp_ticket_dt','date32',0,'pay']
+];
+var BLOCKS={event:{n:'Каркас события',c:'#0D1B2A'},patient:{n:'Пациент',c:'#2F6FED'},refer:{n:'Направление',c:'#B7791F'},plan:{n:'План госпитализации',c:'#0E7E74'},pay:{n:'Финансирование · ВМП',c:'#6D5BD0'}};
+/* ================= DATA GEN ================= */
+function genCase(i){
+ var d=pickW(DEPTS);
+ var added=TODAY-Math.floor(Math.pow(rnd(),1.6)*365)*DAY+ri(8,19)*3600000;
+ var age=d.id==='gyn'?ri(24,58):(d.id==='trauma'?ri(45,82):((d.id==='card'||d.id==='neuro')?ri(48,86):ri(25,78)));
+ var by=new Date(TODAY).getFullYear()-age;
+ var birth=new Date(by,ri(0,11),ri(1,28)).getTime();
+ var sex=d.id==='gyn'?'2':(rnd()<.52?'2':'1');
+ var org=pickW(ORGS);
+ var spec=rnd()<.78?d.spec:'терапевт';
+ var pay=pickW(PAYS);
+ var isV=pay.n==='ВМП';
+ var c={i:i,dept:d.id,d:d,added:added,emias:770000000+ri(0,8999999),erz:'77'+String(10000000000000+ri(0,8999999999)),birth:birth,age:age,sex:sex,org:org.n,spec:spec,cause:pick(CAUSES),pay:pay.n,vmp:isV?'1':'0',vg:isV?pick(VMPG):null,vnum:isV?('77-2026-'+(100000+i)):null,vt:null,q:isV?'1':'2',first:rnd()<.78?'1':'0',dx:pick(d.dx),doc:pick(d.doc),ward:'Палата '+ri(301,348),ev:[],resched:0,status:'sleep',firstPlan:null,lastPlan:null,leavePlan:null,adm:null,hosp:null,dis:null,wait:null,drift:0};
+ function push(t,at){at=Math.round(at);c.ev.push({t:t,at:at,row:at+ri(2,120)*1000,emp:'EMP-'+ri(10000,19999),desc:rnd()<.18?pick(DESCS):null})}
+ push('add',added);
+ var sleepP=d.id==='neuro'?.27:(d.id==='surg'?.15:.20);
+ if(rnd()<sleepP)return c;
+ var schedAt=added+rf(2,40)*DAY;
+ if(schedAt>TODAY)return c;
+ push('sched',schedAt);
+ var plan=schedAt+rf(5,45)*DAY;c.firstPlan=plan;
+ var k=rnd()<.5?0:ri(1,3);
+ for(var j=0;j<k;j++){var at=schedAt+(Math.min(plan,TODAY)-schedAt)*rnd()*.85;var shift=(rnd()<.8?1:-1)*rf(2,18)*DAY;plan+=shift;push('chg',at);c.resched++}
+ plan=Math.max(plan,schedAt+DAY);
+ var los=rf(d.los[0],d.los[1]);
+ c.lastPlan=plan;c.leavePlan=plan+los*DAY;c.drift=Math.round((plan-c.firstPlan)/DAY);
+ if(isV)c.vt=schedAt-rf(10,50)*DAY;
+ if(plan>TODAY){c.status='planned';return c}
+ var r=rnd();
+ if(r<.74){
+  var adm=plan+ri(-1,1)*DAY;
+  if(adm>TODAY){c.status='planned';return c}
+  push('po',adm);c.adm=adm;c.hosp=adm;c.dis=adm+los*DAY;c.wait=Math.max(0,Math.round((adm-added)/DAY));
+  if(rnd()<.05){push('ret',adm+DAY);c.status='ret'}else c.status='hosp';
+ }else if(r<.87){
+  var at2=Math.max(schedAt+DAY,plan-rf(1,10)*DAY);
+  push('cancel',at2);
+  if(rnd()<.4){push('undate',at2+DAY);c.status='sleep';c.lastPlan=null;c.leavePlan=null}else c.status='cancel';
+ }else if(r<.94){push('del',Math.max(schedAt+DAY,plan-rf(1,6)*DAY));c.status='del'}
+ else c.status='noshow';
+ return c;
+}
+var CASES=[];for(var gi=0;gi<12000;gi++)CASES.push(genCase(gi));
+var ALL_EVENTS=[];CASES.forEach(function(c){c.ev.forEach(function(e){ALL_EVENTS.push({e:e,c:c})})});
+ALL_EVENTS.sort(function(a,b){return b.e.at-a.e.at});
+/* ================= STATE ================= */
+var state={focus:'all',period:365};
+function periodList(){var from=TODAY-state.period*DAY;return CASES.filter(function(c){return c.added>=from})}
+function filtered(){var P=periodList();return state.focus==='all'?P:P.filter(function(c){return c.dept===state.focus})}
+function cnt(L,st){var n=0;for(var i=0;i<L.length;i++)if(L[i].status===st)n++;return n}
+if(typeof module!=='undefined'&&module.exports){module.exports={CASES:CASES,DEPTS:DEPTS,cnt:cnt,median:median,TODAY:TODAY,DAY:DAY,ALL_EVENTS:ALL_EVENTS}}
+/* ================= DOM LAYER ================= */
+if(typeof document!=='undefined'){(function(){
+var NS='http://www.w3.org/2000/svg';
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(id){return document.getElementById(id)}
+function E(tag,cls,html,parent){var n=document.createElement(tag);if(cls)n.className=cls;if(html!==undefined&&html!==null)n.innerHTML=html;if(parent)parent.appendChild(n);return n}
+function S(tag,attrs,parent){var n=document.createElementNS(NS,tag);for(var k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n}
+function T(parent,x,y,str,attrs){var a={x:x,y:y};for(var k in attrs)a[k]=attrs[k];var t=S('text',a,parent);t.textContent=str;return t}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+/* tooltip */
+var tt=$('tt');
+function showTT(html,e){tt.innerHTML=html;tt.style.left=clamp(e.clientX,140,window.innerWidth-140)+'px';tt.style.top=e.clientY+'px';tt.classList.add('on')}
+function hideTT(){tt.classList.remove('on')}
+function tip(el,htmlFn){el.addEventListener('mousemove',function(e){showTT(typeof htmlFn==='function'?htmlFn():htmlFn,e)});el.addEventListener('mouseleave',hideTT)}
+/* number tween */
+function tween(el,to,fmtFn){
+ var from=parseFloat(el.dataset.v||'0');el.dataset.v=to;
+ if(RM){el.textContent=fmtFn(to);return}
+ var t0=performance.now(),dur=850;
+ function step(t){var p=Math.min(1,(t-t0)/dur),e2=1-Math.pow(1-p,4);el.textContent=fmtFn(from+(to-from)*e2);if(p<1)requestAnimationFrame(step)}
+ requestAnimationFrame(step);
+}
+function swap(el){if(RM)return;el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}
+/* ---------- KPI ---------- */
+function rKPI(L){
+ var sleep=cnt(L,'sleep'),planned=cnt(L,'planned');
+ var p14=0,i;for(i=0;i<L.length;i++){var c=L[i];if(c.status==='planned'&&c.lastPlan<TODAY+14*DAY)p14++}
+ var po=0,waits=[];for(i=0;i<L.length;i++){if(L[i].adm)po++;if(L[i].status==='hosp'&&L[i].wait!==null)waits.push(L[i].wait)}
+ tween($('kQueue'),sleep+planned,fi);
+ tween($('kSleep'),sleep,fi);
+ tween($('kPlan'),p14,fi);
+ tween($('kConv'),L.length?po/L.length*100:0,function(v){return v.toFixed(0)+'%'});
+ tween($('kWait'),median(waits),function(v){return Math.round(v)+' дн'});
+ var weeks=[];for(i=0;i<12;i++)weeks.push(0);
+ for(i=0;i<L.length;i++){var w=Math.floor((TODAY-L[i].added)/(7*DAY));if(w>=0&&w<12)weeks[11-w]++}
+ var sv=$('kSpark');clear(sv);var mx=Math.max.apply(null,weeks.concat([1]));
+ var pts=weeks.map(function(v,j){return (j*10+4)+','+(32-v/mx*26)}).join(' ');
+ S('polyline',{points:pts,fill:'none',stroke:'#0E7E74','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'},sv);
+ var last=weeks[11];S('circle',{cx:114,cy:32-last/mx*26,r:3,fill:'#0E7E74'},sv);
+}
+/* ---------- FUNNEL ---------- */
+function rFunnel(L){
+ var box=$('funnel');clear(box);
+ var a=L.length,s=0,p=0,h=0,i;
+ for(i=0;i<L.length;i++){var c=L[i];if(c.firstPlan)s++;if(c.adm)p++;if(c.status==='hosp')h++}
+ var svg=S('svg',{viewBox:'0 0 960 384',role:'img','aria-label':'Воронка плановой госпитализации'},box);
+ S('title',{},svg).textContent='Воронка ЛОГ';
+ var stages=[{n:'Добавлен в ЛОГ',v:a},{n:'Запланирован',v:s},{n:'Обращение в ПО',v:p},{n:'Госпитализирован*',v:h}];
+ var xs=[24,264,504,744],W=160,cy=120,maxH=96;
+ var defs=S('defs',{},svg);
+ var gr=S('linearGradient',{id:'fgrad',x1:0,y1:0,x2:1,y2:0},defs);
+ S('stop',{offset:'0%','stop-color':'#0E7E74','stop-opacity':.22},gr);
+ S('stop',{offset:'100%','stop-color':'#0E7E74','stop-opacity':.10},gr);
+ for(i=0;i<3;i++){
+  var h1=Math.max(6,maxH*stages[i].v/(a||1)),h2=Math.max(6,maxH*stages[i+1].v/(a||1));
+  var x1=xs[i]+W,x2=xs[i+1],m=(x1+x2)/2;
+  var yT1=cy-h1/2,yB1=cy+h1/2,yT2=cy-h2/2,yB2=cy+h2/2;
+  var dPath='M'+x1+','+yT1+' C'+m+','+yT1+' '+m+','+yT2+' '+x2+','+yT2+' L'+x2+','+yB2+' C'+m+','+yB2+' '+m+','+yB1+' '+x1+','+yB1+' Z';
+  var band=S('path',{d:dPath,fill:'url(#fgrad)'},svg);
+  S('path',{d:'M'+x1+','+cy+' C'+m+','+cy+' '+m+','+cy+' '+x2+','+cy,fill:'none',stroke:'#0E7E74','stroke-width':1.5,'class':'flow',opacity:.7},svg);
+  (function(idx){
+   var conv=stages[idx].v?Math.round(stages[idx+1].v/stages[idx].v*100):0;
+   tip(band,'<b>'+stages[idx].n+' → '+stages[idx+1].n+'</b><br>'+fi(stages[idx+1].v)+' из '+fi(stages[idx].v)+' · конверсия '+conv+'%');
+   band.style.cursor='default';
+  })(i);
+ }
+ for(i=0;i<4;i++){
+  var g=S('g',{},svg);
+  S('rect',{x:xs[i],y:64,width:W,height:112,rx:8,fill:i===3?'#E1F0EE':'#FFFFFF',stroke:i===3?'#0E7E74':'#E2E8F1','stroke-width':1},g);
+  T(g,xs[i]+16,92,stages[i].n.toUpperCase(),{'font-size':10,'font-weight':600,fill:'#5C6B7E','letter-spacing':'0.08em'});
+  T(g,xs[i]+16,132,fi(stages[i].v),{'font-size':32,'font-weight':800,fill:'#0D1B2A'});
+  var pc=i===0?100:Math.round(stages[i].v/(a||1)*100);
+  T(g,xs[i]+16,158,pc+'% от вошедших',{'font-size':11,fill:'#8A94A6'});
+ }
+ var losses=[{n:'Спящие · без даты',v:cnt(L,'sleep'),c:'#6D5BD0',x:88},{n:'Отмена',v:cnt(L,'cancel'),c:'#C2413B',x:248},{n:'Неявка',v:cnt(L,'noshow'),c:'#B7791F',x:408},{n:'Удалён из ЛОГ',v:cnt(L,'del'),c:'#0D1B2A',x:568},{n:'Срыв в ПО',v:cnt(L,'ret'),c:'#C2413B',x:728},{n:'В пути · с датой',v:cnt(L,'planned'),c:'#0E7E74',x:888}];
+ losses.forEach(function(ls){
+  S('path',{d:'M'+ls.x+',180 C'+ls.x+',230 '+ls.x+',240 '+ls.x+',284',fill:'none',stroke:ls.c,'stroke-width':1,'stroke-dasharray':'3 4',opacity:.55},svg);
+  var g2=S('g',{},svg);
+  S('rect',{x:ls.x-70,y:284,width:140,height:52,rx:8,fill:'#FFFFFF',stroke:'#E2E8F1'},g2);
+  S('rect',{x:ls.x-70,y:284,width:4,height:52,rx:2,fill:ls.c},g2);
+  T(g2,ls.x-54,306,ls.n,{'font-size':10.5,'font-weight':600,fill:'#5C6B7E'});
+  T(g2,ls.x-54,326,fi(ls.v),{'font-size':16,'font-weight':800,fill:ls.c});
+ });
+ T(svg,24,368,'* факт койки — из витрины движения стационара (join по ehr_case_id); лог ЛОГ заканчивается в приёмном отделении',{'font-size':10.5,fill:'#8A94A6','font-style':'italic'});
+ swap(box);
+}
+/* ---------- EVENT DICT ---------- */
+function rEvDict(L){
+ var box=$('evdict');clear(box);
+ var counts={};EVKEYS.forEach(function(k){counts[k]=0});
+ L.forEach(function(c){c.ev.forEach(function(e){counts[e.t]++})});
+ var mx=Math.max.apply(null,EVKEYS.map(function(k){return counts[k]}).concat([1]));
+ var total=EVKEYS.reduce(function(s,k){return s+counts[k]},0);
+ EVKEYS.forEach(function(k){
+  var row=E('div','evrow',null,box);
+  E('span','edot',null,row).style.background=EV[k].c;
+  E('span','en',EV[k].n,row);
+  var bar=E('span','bar',null,row);var fill=E('i',null,null,bar);fill.style.background=EV[k].c;
+  requestAnimationFrame(function(){fill.style.width=(counts[k]/mx*100)+'%'});
+  E('span','cnt',fi(counts[k]),row);
+  tip(row,'<b>'+EV[k].n+'</b><br>'+fi(counts[k])+' событий · '+(total?(counts[k]/total*100).toFixed(1):0)+'% журнала');
+ });
+}
+/* ---------- HISTOGRAM ---------- */
+function rHist(L){
+ var box=$('hist');clear(box);var st=$('histStats');clear(st);
+ var waits=[];L.forEach(function(c){if(c.status==='hosp'&&c.wait!==null)waits.push(c.wait)});
+ var sorted=waits.slice().sort(function(a,b){return a-b});
+ var med=quantile(sorted,.5),p90=quantile(sorted,.9);
+ var over=waits.filter(function(w){return w>30}).length;
+ E('div','stat acc','<b>'+Math.round(med)+' дн</b>медиана',st);
+ E('div','stat warn','<b>'+Math.round(p90)+' дн</b>p90',st);
+ E('div','stat bad','<b>'+(waits.length?Math.round(over/waits.length*100):0)+'%</b>дольше 30 дн*',st);
+ var edges=[0,7,14,21,30,45,60,10000],labels=['0–7','8–14','15–21','22–30','31–45','46–60','60+'];
+ var bins=[0,0,0,0,0,0,0];
+ waits.forEach(function(w){for(var b=0;b<7;b++){if(w>=edges[b]&&w<edges[b+1]){bins[b]++;break}}});
+ var svg=S('svg',{viewBox:'0 0 560 260',role:'img','aria-label':'Гистограмма ожидания'},box);
+ var mx=Math.max.apply(null,bins.concat([1])),y0=212,H=168;
+ for(var gl=0;gl<4;gl++){var gy=y0-H*gl/3;S('line',{x1:36,y1:gy,x2:548,y2:gy,stroke:'#EDF1F7','stroke-width':1},svg);T(svg,8,gy+4,fi(mx*gl/3),{'font-size':10,fill:'#8A94A6'})}
+ bins.forEach(function(v,b){
+  var x=44+b*72,hh=v/mx*H;
+  var r=S('rect',{x:x,y:y0-hh,width:56,height:Math.max(2,hh),rx:4,fill:b>=4?'#E7B7B2':'#0E7E74',opacity:b>=4?1:.85},svg);
+  T(svg,x+28,y0+18,labels[b],{'font-size':10.5,fill:'#5C6B7E','text-anchor':'middle'});
+  T(svg,x+28,y0-hh-6,fi(v),{'font-size':10.5,'font-weight':700,fill:'#0D1B2A','text-anchor':'middle'});
+  tip(r,'<b>'+labels[b]+' дней</b><br>'+fi(v)+' случаев · '+(waits.length?(v/waits.length*100).toFixed(1):0)+'%');
+ });
+ S('line',{x1:44+4*72-8,y1:36,x2:44+4*72-8,y2:y0,stroke:'#B7791F','stroke-width':1.5,'stroke-dasharray':'5 4'},svg);
+ T(svg,44+4*72-2,32,'норматив 30 дн*',{'font-size':10,fill:'#B7791F','font-weight':600});
+ T(svg,36,248,'* сверьте с терпрограммой вашего региона',{'font-size':9.5,fill:'#8A94A6','font-style':'italic'});
+ swap(box);
+}
+/* ---------- BOX PLOTS ---------- */
+function rBoxes(P){
+ var box=$('boxes');clear(box);
+ var svg=S('svg',{viewBox:'0 0 560 252',role:'img','aria-label':'Ожидание по отделениям'},box);
+ var x0=176,x1=536,maxD=90;
+ function X(v){return x0+clamp(v,0,maxD)/maxD*(x1-x0)}
+ [0,30,60,90].forEach(function(v){S('line',{x1:X(v),y1:12,x2:X(v),y2:228,stroke:'#EDF1F7'},svg);T(svg,X(v),244,v+' дн',{'font-size':10,fill:'#8A94A6','text-anchor':'middle'})});
+ DEPTS.forEach(function(d,i){
+  var y=28+i*36;
+  var ws=[];P.forEach(function(c){if(c.dept===d.id&&c.status==='hosp'&&c.wait!==null)ws.push(c.wait)});
+  ws.sort(function(a,b){return a-b});
+  var q1=quantile(ws,.25),med=quantile(ws,.5),q3=quantile(ws,.75),p90=quantile(ws,.9);
+  var g=S('g',{},svg);g.style.cursor='pointer';
+  var dot=S('circle',{cx:12,cy:y+8,r:4,fill:d.c},g);
+  T(g,24,y+12,d.short,{'font-size':12,'font-weight':600,fill:'#0D1B2A'});
+  S('line',{x1:X(q1),y1:y+8,x2:X(p90),y2:y+8,stroke:d.c,'stroke-width':1.5},g);
+  S('rect',{x:X(q1),y:y,width:Math.max(4,X(q3)-X(q1)),height:16,rx:4,fill:d.c,opacity:.16},g);
+  S('rect',{x:X(q1),y:y,width:Math.max(4,X(q3)-X(q1)),height:16,rx:4,fill:'none',stroke:d.c,'stroke-width':1},g);
+  S('line',{x1:X(med),y1:y-2,x2:X(med),y2:y+18,stroke:'#0D1B2A','stroke-width':2},g);
+  S('rect',{x:0,y:y-8,width:560,height:32,fill:'transparent'},g);
+  tip(g,'<b>'+d.n+'</b><br>медиана '+Math.round(med)+' дн · q1–q3: '+Math.round(q1)+'–'+Math.round(q3)+' · p90 '+Math.round(p90)+' дн<br><i>клик — фокус отделения</i>');
+  g.addEventListener('click',function(){setFocus(d.id)});
+ });
+ swap(box);
+}
+/* ---------- QUALITY ---------- */
+function rQuality(L){
+ var box=$('quality');clear(box);var st=$('qStats');clear(st);
+ var hospN=0,acc=0,resum=0,resn=0,drift=0,i;
+ for(i=0;i<L.length;i++){var c=L[i];
+  if(c.status==='hosp'){hospN++;if(Math.abs(c.adm-c.firstPlan)<=DAY)acc++}
+  if(c.firstPlan){resum+=c.resched;resn++;drift+=c.drift}
+ }
+ var pct=hospN?acc/hospN*100:0;
+ var svg=S('svg',{viewBox:'0 0 200 200',role:'img','aria-label':'Точность планирования'},box);
+ var R=76,C=2*Math.PI*R;
+ S('circle',{cx:100,cy:100,r:R,fill:'none',stroke:'#EDF1F7','stroke-width':16},svg);
+ var arc=S('circle',{cx:100,cy:100,r:R,fill:'none',stroke:'#0E7E74','stroke-width':16,'stroke-linecap':'round',transform:'rotate(-90 100 100)','stroke-dasharray':'0 '+C},svg);
+ arc.style.transition=RM?'none':'stroke-dasharray 1s cubic-bezier(.2,.7,.2,1)';
+ requestAnimationFrame(function(){requestAnimationFrame(function(){arc.setAttribute('stroke-dasharray',(C*pct/100)+' '+C)})});
+ T(svg,100,96,Math.round(pct)+'%',{'font-size':36,'font-weight':800,fill:'#0D1B2A','text-anchor':'middle'});
+ T(svg,100,120,'в срок ±1 день',{'font-size':11,fill:'#5C6B7E','text-anchor':'middle'});
+ E('div','stat','<b>'+(resn?(resum/resn).toFixed(1):'0')+'</b>переносов / случай',st);
+ E('div','stat warn','<b>'+(resn?Math.round(drift/resn):0)+' дн</b>средний сдвиг даты',st);
+ swap(box);
+}
+/* ---------- CAPACITY ---------- */
+function monday(t){var d=new Date(t);var wd=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()-wd*DAY}
+function rCapacity(L){
+ var box=$('capacity');clear(box);
+ var w0=monday(TODAY),weeks=[],i,j;
+ for(i=0;i<8;i++){var wd0=new Date(w0);var row={t:new Date(wd0.getFullYear(),wd0.getMonth(),wd0.getDate()+i*7).getTime(),total:0,by:{}};DEPTS.forEach(function(d){row.by[d.id]={cases:0,bd:0}});weeks.push(row)}
+ for(i=0;i<L.length;i++){var c=L[i];
+  if(c.status!=='planned'||!c.lastPlan||c.lastPlan<TODAY||c.lastPlan>=w0+56*DAY)continue;
+  var wi=Math.round((monday(c.lastPlan)-w0)/(7*DAY));if(wi<0||wi>7)continue;
+  var bd=Math.max(1,Math.round((c.leavePlan-c.lastPlan)/DAY));
+  weeks[wi].by[c.dept].cases++;weeks[wi].by[c.dept].bd+=bd;weeks[wi].total+=bd;
+ }
+ var beds=state.focus==='all'?DEPTS.reduce(function(s,d){return s+d.beds},0):DMAP[state.focus].beds;
+ var cap=Math.round(beds*7*.85);
+ var mx=Math.max(cap*1.15,Math.max.apply(null,weeks.map(function(w){return w.total})),1);
+ mx=Math.ceil(mx/100)*100;
+ var svg=S('svg',{viewBox:'0 0 960 320',role:'img','aria-label':'Прогноз койко-дней'},box);
+ var y0=252,H=216,x0=48;
+ function Y(v){return y0-v/mx*H}
+ for(var gl2=0;gl2<5;gl2++){var gv=mx*gl2/4,gy=Y(gv);S('line',{x1:x0,y1:gy,x2:936,y2:gy,stroke:'#EDF1F7'},svg);T(svg,8,gy+4,fi(gv),{'font-size':10,fill:'#8A94A6'})}
+ weeks.forEach(function(w,wi2){
+  var x=x0+wi2*112,bw=80,acc2=0;
+  var order=state.focus==='all'?DEPTS:[DMAP[state.focus]];
+  order.forEach(function(d){
+   var bd=w.by[d.id].bd;if(!bd)return;
+   var hh=bd/mx*H;
+   var r=S('rect',{x:x,y:Y(acc2+bd),width:bw,height:hh,rx:3,fill:d.c,opacity:.88},svg);
+   acc2+=bd;
+   tip(r,'<b>'+d.short+' · неделя '+dstr(w.t)+'</b><br>'+fi(w.by[d.id].cases)+' госпитализаций · '+fi(bd)+' койко-дней');
+  });
+  if(w.total>cap){
+   var g=S('g',{},svg);
+   S('rect',{x:x+8,y:Y(w.total)-26,width:64,height:18,rx:9,fill:'#F9E9E7'},g);
+   T(g,x+40,Y(w.total)-13,'+'+fi(w.total-cap),{'font-size':10,'font-weight':700,fill:'#C2413B','text-anchor':'middle'});
+  }
+  T(svg,x+bw/2,y0+20,dstr(w.t),{'font-size':10.5,fill:'#5C6B7E','text-anchor':'middle'});
+  T(svg,x+bw/2,y0+36,fi(w.total),{'font-size':10,'font-weight':700,fill:'#0D1B2A','text-anchor':'middle'});
+  var hov=S('rect',{x:x-8,y:24,width:bw+16,height:H+8,fill:'transparent'},svg);
+  tip(hov,'<b>Неделя '+dstr(w.t)+'</b><br>план: '+fi(w.total)+' койко-дней<br>фонд 85%: '+fi(cap)+'<br>'+(w.total>cap?'<b style="color:#F2B8B3">перегрузка +'+fi(w.total-cap)+'</b>':'резерв '+fi(cap-w.total)));
+ });
+ S('line',{x1:x0,y1:Y(cap),x2:936,y2:Y(cap),stroke:'#0D1B2A','stroke-width':1.5,'stroke-dasharray':'7 5'},svg);
+ T(svg,932,Y(cap)-8,'фонд 85% · '+fi(cap)+' к-д/нед',{'font-size':10.5,'font-weight':600,fill:'#0D1B2A','text-anchor':'end'});
+ swap(box);
+}
+/* ---------- SLEEPERS ---------- */
+function maskId(v){var s=String(v);return s.slice(0,2)+'••••'+s.slice(-4)}
+function rSleepers(L){
+ var box=$('sleepers');clear(box);var st=$('sleepStats');clear(st);
+ var sl=L.filter(function(c){return c.status==='sleep'}).sort(function(a,b){return a.added-b.added});
+ sl.slice(0,5).forEach(function(c){
+  var row=E('div','sleeprow',null,box);
+  E('span','sid',maskId(c.emias),row);
+  E('span','meta',c.age+' лет · '+(c.sex==='1'?'М':'Ж')+' · '+c.org,row);
+  E('span','dxchip',c.dx[0],row);
+  E('span','wd',Math.round((TODAY-c.added)/DAY)+' дн',row);
+  tip(row,'<b>Пациент '+maskId(c.emias)+'</b><br>ERZL: '+maskId(c.erz)+' · очередь '+c.q+'<br>'+c.dx[0]+' — '+c.dx[1]+'<br>направление: '+c.org+' ('+c.spec+')<br>в ЛОГ с '+dstr(c.added));
+ });
+ var avg=sl.length?sl.reduce(function(s,c){return s+(TODAY-c.added)/DAY},0)/sl.length:0;
+ E('div','stat vio','<b>'+fi(sl.length)+'</b>спящих всего',st);
+ E('div','stat','<b>'+Math.round(avg)+' дн</b>средний сон',st);
+ swap(box);
+}
+/* ---------- PAY ---------- */
+function rPay(L){
+ var box=$('pay');clear(box);var lg=$('payLegend');clear(lg);
+ var counts={};PAYS.forEach(function(p){counts[p.n]=0});
+ L.forEach(function(c){counts[c.pay]++});
+ var total=L.length||1;
+ var svg=S('svg',{viewBox:'0 0 220 220',role:'img','aria-label':'Структура оплаты'},box);
+ var R=82,C=2*Math.PI*R,off=0;
+ PAYS.forEach(function(p){
+  var frac=counts[p.n]/total,len=C*frac;
+  var seg=S('circle',{cx:110,cy:110,r:R,fill:'none',stroke:p.c,'stroke-width':22,'stroke-dasharray':len+' '+(C-len),'stroke-dashoffset':-off,transform:'rotate(-90 110 110)'},svg);
+  seg.style.transition=RM?'none':'stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)';
+  off+=len;
+  tip(seg,'<b>'+p.n+'</b><br>'+fi(counts[p.n])+' случаев · '+(frac*100).toFixed(1)+'%<br><i>'+p.cm+' (pay_comment_name)</i>');
+  var lr=E('div','lr',null,lg);
+  E('i',null,null,lr).style.background=p.c;
+  E('span',null,p.n,lr);
+  E('b',null,(frac*100).toFixed(0)+'%',lr);
+ });
+ T(svg,110,104,fi(L.length),{'font-size':26,'font-weight':800,fill:'#0D1B2A','text-anchor':'middle'});
+ T(svg,110,126,'случаев',{'font-size':11,fill:'#5C6B7E','text-anchor':'middle'});
+ swap(box);
+}
+/* ---------- VMP ---------- */
+function rVmp(L){
+ var box=$('vmp');clear(box);
+ var vs=L.filter(function(c){return c.vmp==='1'});
+ var vh=vs.filter(function(c){return c.status==='hosp'});
+ var t2h=vh.filter(function(c){return c.vt}).map(function(c){return Math.max(0,Math.round((c.adm-c.vt)/DAY))});
+ var groups={};vs.forEach(function(c){groups[c.vg]=(groups[c.vg]||0)+1});
+ var gk=Object.keys(groups).sort(function(a,b){return groups[b]-groups[a]}).slice(0,3);
+ var pct=vs.length?vh.length/vs.length*100:0;
+ E('div','statrow',null,box).innerHTML='<div class="stat vio"><b>'+fi(vs.length)+'</b>талонов ВМП</div><div class="stat acc"><b>'+fi(vh.length)+'</b>доехали до койки</div><div class="stat"><b>'+Math.round(median(t2h))+' дн</b>талон → койка</div>';
+ var bar=E('div','vmpbar',null,box);var fill=E('i',null,null,bar);
+ requestAnimationFrame(function(){fill.style.width=pct+'%'});
+ E('div',null,'<span style="font-size:11px;color:var(--muted)">исполнение квот · '+pct.toFixed(0)+'%</span>',box);
+ var gl=E('div',null,null,box);gl.style.marginTop='12px';
+ gk.forEach(function(g){
+  var row=E('div','refrow',null,gl);
+  E('span','rn',g.length>18?g.slice(0,17)+'…':g,row).style.width='150px';
+  var rb=E('span','rb',null,row);var f=E('i',null,null,rb);f.style.background='#6D5BD0';
+  requestAnimationFrame(function(){f.style.width=(groups[g]/(groups[gk[0]]||1)*100)+'%'});
+  E('span','cnt',fi(groups[g]),row).style.cssText='font-size:12px;font-weight:700;width:44px;text-align:right';
+  tip(row,'<b>'+g+'</b><br>vmp_group_name · '+fi(groups[g])+' талонов');
+ });
+ if(vs.length){var sample=vs[0];E('div','src','<b>талон:</b> '+sample.vnum.slice(0,7)+'•••• · выдан '+dstr(sample.vt||sample.added)+' (vmp_ticket_dt)',box)}
+ swap(box);
+}
+/* ---------- REFS ---------- */
+function rRefs(L){
+ var box=$('refs');clear(box);
+ var by={};L.forEach(function(c){if(!by[c.org])by[c.org]={n:0,h:0,mm:0};by[c.org].n++;if(c.status==='hosp')by[c.org].h++;if(c.spec!==c.d.spec)by[c.org].mm++});
+ var keys=Object.keys(by).sort(function(a,b){return by[b].n-by[a].n}).slice(0,6);
+ var mx=keys.length?by[keys[0]].n:1;
+ keys.forEach(function(k){
+  var o=by[k];
+  var row=E('div','refrow',null,box);
+  E('span','rn',k,row);
+  var rb=E('span','rb',null,row);var f=E('i',null,null,rb);
+  requestAnimationFrame(function(){f.style.width=(o.n/mx*100)+'%'});
+  E('span','pill acc',Math.round(o.h/(o.n||1)*100)+'%',row);
+  tip(row,'<b>'+k+'</b> (refer_company_med_id)<br>'+fi(o.n)+' направлений · '+fi(o.h)+' коек<br>конверсия '+Math.round(o.h/(o.n||1)*100)+'% · несовпадение специальности '+Math.round(o.mm/(o.n||1)*100)+'%');
+ });
+ var mmAll=L.length?L.filter(function(c){return c.spec!==c.d.spec}).length/L.length*100:0;
+ E('div','src','<b>refer_vrach_spec_name ≠ профиль койки:</b> '+mmAll.toFixed(0)+'% направлений · обоснования — refer_cause',box);
+ swap(box);
+}
+/* ---------- SCALE TABLE ---------- */
+function rScale(P){
+ var box=$('scale');clear(box);
+ var tb=E('table','scale',null,box);
+ tb.innerHTML='<thead><tr><th>Отделение</th><th>Очередь</th><th>Сон</th><th>Медиана</th><th>Конверсия</th><th>Отмены</th><th>Загрузка 4 нед</th></tr></thead>';
+ var tbody=E('tbody',null,null,tb);
+ var w0=monday(TODAY);
+ DEPTS.forEach(function(d){
+  var dl=P.filter(function(c){return c.dept===d.id});
+  var active=cnt(dl,'sleep')+cnt(dl,'planned');
+  var sleep=cnt(dl,'sleep');
+  var ws=[];dl.forEach(function(c){if(c.status==='hosp'&&c.wait!==null)ws.push(c.wait)});
+  var med=median(ws);
+  var po=dl.filter(function(c){return c.adm}).length;
+  var conv=dl.length?po/dl.length*100:0;
+  var lost=cnt(dl,'cancel')+cnt(dl,'del')+cnt(dl,'ret');
+  var cancel=dl.length?lost/dl.length*100:0;
+  var bd=0;dl.forEach(function(c){if(c.status==='planned'&&c.lastPlan>=TODAY&&c.lastPlan<TODAY+28*DAY)bd+=Math.max(1,Math.round((c.leavePlan-c.lastPlan)/DAY))});
+  var load=Math.round(bd/(d.beds*28*.85)*100);
+  var tr=E('tr','row'+(state.focus===d.id?' on':''),null,tbody);
+  tr.innerHTML='<td><span class="dname"><i style="background:'+d.c+'"></i>'+d.short+'</span></td>'+
+   '<td>'+fi(active)+'</td>'+
+   '<td><span class="pill vio">'+fi(sleep)+'</span></td>'+
+   '<td><span class="minibar"><i style="width:'+clamp(med/90*100,2,100)+'%;background:'+d.c+'"></i></span>'+Math.round(med)+' дн</td>'+
+   '<td>'+conv.toFixed(0)+'%</td>'+
+   '<td><span class="pill bad">'+cancel.toFixed(0)+'%</span></td>'+
+   '<td><span class="minibar"><i style="width:'+clamp(load,2,100)+'%;background:'+(load>100?'#C2413B':d.c)+'"></i></span>'+load+'%</td>';
+  tr.addEventListener('click',function(){setFocus(d.id)});
+  tip(tr,'<b>'+d.n+'</b> · '+d.beds+' коек · профиль: '+d.prof+'<br>план 4 нед: '+fi(bd)+' койко-дней из '+fi(Math.round(d.beds*28*.85))+'<br><i>клик — фокус всего дашборда</i>');
+ });
+ swap(box);
+}
+/* ---------- DEMOGRAPHICS ---------- */
+function rDemo(L){
+ var box=$('demo');clear(box);var fs=$('firstSplit');clear(fs);
+ var buckets=['18–29','30–39','40–49','50–59','60–69','70+'];
+ function bi(a){return a<30?0:a<40?1:a<50?2:a<60?3:a<70?4:5}
+ var m=[0,0,0,0,0,0],f=[0,0,0,0,0,0];
+ L.forEach(function(c){var b=bi(c.age);if(c.sex==='1')m[b]++;else f[b]++});
+ var mx=Math.max.apply(null,m.concat(f).concat([1]));
+ var svg=S('svg',{viewBox:'0 0 480 252',role:'img','aria-label':'Возрастно-половая пирамида'},box);
+ var cx=240,span=176;
+ T(svg,cx-span/2,16,'МУЖ · sex=1',{'font-size':10,'font-weight':600,fill:'#2F6FED','text-anchor':'middle'});
+ T(svg,cx+span/2,16,'ЖЕН · sex=2',{'font-size':10,'font-weight':600,fill:'#B04A98','text-anchor':'middle'});
+ buckets.forEach(function(b,i){
+  var y=32+i*34,hh=20;
+  var wm=m[i]/mx*span,wf=f[i]/mx*span;
+  var rm=S('rect',{x:cx-32-wm,y:y,width:Math.max(2,wm),height:hh,rx:4,fill:'#2F6FED',opacity:.8},svg);
+  var rf2=S('rect',{x:cx+32,y:y,width:Math.max(2,wf),height:hh,rx:4,fill:'#B04A98',opacity:.8},svg);
+  T(svg,cx,y+14,b,{'font-size':10.5,'font-weight':600,fill:'#5C6B7E','text-anchor':'middle'});
+  tip(rm,'<b>Муж · '+b+'</b><br>'+fi(m[i])+' случаев');
+  tip(rf2,'<b>Жен · '+b+'</b><br>'+fi(f[i])+' случаев');
+ });
+ var first=L.filter(function(c){return c.first==='1'}).length;
+ var fp=L.length?first/L.length*100:0;
+ fs.innerHTML='<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--paper)"><i style="display:block;height:100%;width:'+fp+'%;background:var(--acc);transition:width .8s"></i><i style="display:block;height:100%;flex:1;background:#C9D4E2"></i></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px"><span><b style="color:var(--acc)">'+fp.toFixed(0)+'%</b> первичные (is_first_hosp)</span><span>'+(100-fp).toFixed(0)+'% повторные за год</span></div>';
+ swap(box);
+}
+/* ---------- DEEP DIVE ---------- */
+function rDeep(P){
+ var d=state.focus==='all'?DMAP.surg:DMAP[state.focus];
+ $('deepHint').textContent=state.focus==='all'?'показана Хирургия · выберите отделение в шапке или таблице для прицела':'фокус: '+d.n;
+ var dl=P.filter(function(c){return c.dept===d.id});
+ var head=$('deepHead');clear(head);
+ E('h3',null,d.n,head);
+ E('span','pill acc',d.beds+' коек',head);
+ E('span','pill acc',d.prof+' (bed_profile)',head);
+ var avs=E('div','avs',null,head);
+ d.doc.forEach(function(doc){var a=E('div','av',doc.split(' ').map(function(w){return w[0]}).join(''),avs);a.style.background=d.c;a.title=doc});
+ E('span',null,'<span style="font-size:12px;color:var(--muted)">'+d.doc.length+' лечащих врача · doctor_emp_id</span>',head);
+ /* heat */
+ var heat=$('heat');clear(heat);
+ var days=[],i;
+ for(i=0;i<14;i++){var td0=new Date(TODAY);var t0=new Date(td0.getFullYear(),td0.getMonth(),td0.getDate()+i).getTime(),t1=t0+DAY,occ=0;
+  dl.forEach(function(c){
+   var a=null,b=null;
+   if(c.status==='planned'&&c.lastPlan&&c.leavePlan){a=c.lastPlan;b=c.leavePlan}
+   else if(c.status==='hosp'&&c.hosp&&c.dis){a=c.hosp;b=c.dis}
+   if(a!==null&&a<t1&&b>t0)occ++;
+  });
+  days.push({t:t0,occ:occ});
+ }
+ var svg=S('svg',{viewBox:'0 0 680 96',role:'img','aria-label':'Занятость коек по дням'},heat);
+ var wd=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+ days.forEach(function(dd,j){
+  var t=dd.occ/d.beds;
+  var col=t>1?'#C2413B':t>.85?'#B7791F':t>.55?'#0E7E74':t>.25?'#9CCFC8':'#E7F0EF';
+  var x=j*48;
+  var r=S('rect',{x:x,y:24,width:40,height:40,rx:8,fill:col},svg);
+  T(svg,x+20,16,wd[(new Date(dd.t).getDay()+6)%7],{'font-size':9.5,fill:'#8A94A6','text-anchor':'middle'});
+  T(svg,x+20,48,String(dd.occ),{'font-size':12,'font-weight':700,fill:t>.55?'#FFFFFF':'#0D1B2A','text-anchor':'middle'});
+  T(svg,x+20,84,dstr(dd.t),{'font-size':9,fill:'#8A94A6','text-anchor':'middle'});
+  tip(r,'<b>'+dstr(dd.t)+'</b><br>прогноз занятости: '+dd.occ+' из '+d.beds+' коек · '+Math.round(t*100)+'%');
+ });
+ $('heatLegend').innerHTML='цвет: <span style="color:#0E7E74">■</span> до 85% · <span style="color:#B7791F">■</span> 85–100% · <span style="color:#C2413B">■</span> перегруз · число — занятые койки (план + факт)';
+ /* dx */
+ var dxbox=$('deepDx');clear(dxbox);
+ var dxc={};dl.forEach(function(c){var k=c.dx[0];if(!dxc[k])dxc[k]={n:0,name:c.dx[1]};dxc[k].n++});
+ var dk=Object.keys(dxc).sort(function(a,b){return dxc[b].n-dxc[a].n}).slice(0,4);
+ var dmx=dk.length?dxc[dk[0]].n:1;
+ dk.forEach(function(k){
+  var row=E('div','refrow',null,dxbox);
+  E('span','dxchip',k,row);
+  var rb=E('span','rb',null,row);var f=E('i',null,null,rb);f.style.background=d.c;
+  requestAnimationFrame(function(){f.style.width=(dxc[k].n/dmx*100)+'%'});
+  E('span',null,fi(dxc[k].n),row).style.cssText='font-size:12px;font-weight:700;width:44px;text-align:right';
+  tip(row,'<b>'+k+'</b> — '+dxc[k].name+'<br>hosp_plan_diag · '+fi(dxc[k].n)+' случаев');
+ });
+ /* queue + spec */
+ var qb=$('deepQueue');clear(qb);
+ var act=dl.filter(function(c){return c.status==='sleep'||c.status==='planned'});
+ var q1=act.filter(function(c){return c.q==='1'}).length;
+ var match=dl.length?dl.filter(function(c){return c.spec===d.spec}).length/dl.length*100:0;
+ qb.innerHTML='<div class="statrow"><div class="stat vio"><b>'+fi(q1)+'</b>очередь 1 · ВМП</div><div class="stat"><b>'+fi(act.length-q1)+'</b>очередь 2 · общая</div><div class="stat acc"><b>'+match.toFixed(0)+'%</b>профиль = специальность направившего</div></div>';
+ /* docs */
+ var docs=$('deepDocs');clear(docs);
+ var loads={};d.doc.forEach(function(doc){loads[doc]=0});
+ dl.forEach(function(c){if(c.status==='planned'&&c.lastPlan<TODAY+30*DAY)loads[c.doc]=(loads[c.doc]||0)+1});
+ var lmx=Math.max.apply(null,Object.keys(loads).map(function(k){return loads[k]}).concat([1]));
+ d.doc.forEach(function(doc){
+  var row=E('div','docrow',null,docs);
+  E('span','dn',doc,row);
+  var db=E('span','db',null,row);var f=E('i',null,null,db);f.style.background=d.c;
+  requestAnimationFrame(function(){f.style.width=(loads[doc]/lmx*100)+'%'});
+  E('span',null,fi(loads[doc]),row).style.cssText='font-size:12px;font-weight:700;width:36px;text-align:right';
+  var sample=dl.filter(function(c){return c.doc===doc})[0];
+  tip(row,'<b>'+doc+'</b> · doctor_emp_id<br>план 30 дней: '+loads[doc]+' пациентов'+(sample?'<br>палаты: '+sample.ward+' и др. (ward_name)':''));
+ });
+ swap(heat);
+}
+/* ---------- FEED ---------- */
+var feedPaused=false;
+function feedRow(item,animate){
+ var e=item.e,c=item.c;
+ var row=E('div','frow');
+ if(!animate||RM)row.style.animation='none';
+ E('span','ft',new Date(e.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),row);
+ var b=E('span','badge',EV[e.t].n,row);b.style.background=EV[e.t].c;
+ var fd=E('span','fd',null,row);E('i',null,null,fd).style.background=c.d.c;E('span',null,c.d.short,fd);
+ E('span','fc','case '+('0000'+c.i.toString(16)).slice(-4),row);
+ E('span','fc',e.emp,row);
+ if(e.desc)E('span','fdesc','«'+e.desc+'»',row);
+ E('span','lag','row_ts +'+Math.round((e.row-e.at)/1000)+' с',row);
+ tip(row,'<b>'+EV[e.t].n+'</b><br>event_date: '+new Date(e.at).toLocaleString('ru-RU')+'<br>row_ts: '+new Date(e.row).toLocaleString('ru-RU')+'<br>ehr_case_id: '+('0000'+c.i.toString(16)).slice(-4)+'… · facility_id 1052<br>emp_id_changed: '+e.emp+(e.desc?'<br><i>'+e.desc+'</i>':''));
+ return row;
+}
+function rFeed(){
+ var box=$('feed');clear(box);
+ ALL_EVENTS.slice(0,8).forEach(function(it){box.appendChild(feedRow(it,false))});
+ var recent=ALL_EVENTS.filter(function(it){return it.e.at>Date.now()-3600000}).length;
+ $('feedRate').textContent='≈ '+Math.max(1,recent)+' соб/час · пауза при наведении';
+ box.addEventListener('mouseenter',function(){feedPaused=true});
+ box.addEventListener('mouseleave',function(){feedPaused=false});
+ var lag=ALL_EVENTS.slice(0,600).map(function(it){return Math.round((it.e.row-it.e.at)/1000)});
+ var tl=$('techline');clear(tl);
+ tl.innerHTML='<span class="tc">facility_id · 1052</span><span class="tc">ehr_case_id · uuid</span><span class="tc">медиана лага row_ts − event_date: '+Math.round(median(lag))+' с</span><span class="tc">макс лаг: '+Math.max.apply(null,lag)+' с</span><span>дедупликация: (facility_id, ehr_case_id, event, event_date) → max(row_ts) · бизнес-время — event_date</span>';
+ setInterval(function(){
+  if(feedPaused||document.hidden)return;
+  var c=CASES[Math.floor(Math.random()*CASES.length)];
+  var types=['add','sched','chg','po'];var t=types[Math.floor(Math.random()*types.length)];
+  var at=Date.now()-Math.floor(Math.random()*30000);
+  var e={t:t,at:at,row:at+(2+Math.floor(Math.random()*118))*1000,emp:'EMP-'+(10000+Math.floor(Math.random()*9999)),desc:Math.random()<.2?DESCS[Math.floor(Math.random()*DESCS.length)]:null};
+  var box2=$('feed');
+  box2.insertBefore(feedRow({e:e,c:c},true),box2.firstChild);
+  while(box2.children.length>8)box2.removeChild(box2.lastChild);
+ },3200);
+}
+/* ---------- LINEAGE ---------- */
+function rLineage(){
+ var box=$('lineage');clear(box);
+ var svg=S('svg',{viewBox:'0 0 1200 384',role:'img','aria-label':'Модель данных витрины'},box);
+ var defs=S('defs',{},svg);
+ var mk=S('marker',{id:'arr',viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:7,markerHeight:7,orient:'auto'},defs);
+ S('path',{d:'M0,0 L8,4 L0,8 Z',fill:'#8A94A6'},mk);
+ function node(x,y,w,h,title,lines,focal){
+  var g=S('g',{},svg);
+  S('rect',{x:x,y:y,width:w,height:h,rx:8,fill:focal?'#E1F0EE':'#FFFFFF',stroke:focal?'#0E7E74':'#E2E8F1','stroke-width':focal?1.5:1},g);
+  T(g,x+16,y+28,title,{'font-size':13,'font-weight':700,fill:'#0D1B2A'});
+  lines.forEach(function(ln,i){T(g,x+16,y+50+i*17,ln,{'font-size':10.5,fill:'#5C6B7E'})});
+  return g;
+ }
+ function edge(x1,y1,x2,y2,focal){
+  var mx2=(x1+x2)/2;
+  var d='M'+x1+','+y1+' C'+mx2+','+y1+' '+mx2+','+y2+' '+x2+','+y2;
+  S('path',{d:d,fill:'none',stroke:'#C9D4E2','stroke-width':1,'marker-end':'url(#arr)'},svg);
+  if(focal)S('path',{d:d,fill:'none',stroke:'#0E7E74','stroke-width':1.5,'class':'flow',opacity:.8},svg);
+ }
+ edge(264,96,400,176,true);
+ edge(264,288,400,224,false);
+ edge(640,176,776,96,false);
+ edge(640,224,776,288,false);
+ edge(640,200,1056,200,true);
+ node(40,48,224,96,'Пациент',['emias_id · мастер-ключ ЕРП','patient_id / erz_number · атрибуты','birth · sex'],false);
+ node(40,240,224,96,'Направление',['refer_company_med_id · МО','refer_vrach_spec_name','refer_cause'],false);
+ node(400,144,240,112,'Случай ЛОГ',['ehr_case_id · uuid — склейка событий','facility_id · int64 — МО','queue_num · is_first_hosp'],true);
+ node(776,48,224,96,'План госпитализации',['hosp_plan_dt · leave_plan_dt','department · bed_profile · ward','hosp_plan_diag · doctor_emp_id'],false);
+ node(776,240,224,96,'Финансирование · ВМП',['pay_type · pay_comment_name','vmp · vmp_group_name','vmp_num · vmp_ticket_dt'],false);
+ node(1056,144,120,112,'Журнал',['event · 8 типов','event_date','row_ts · emp_id'],false);
+ function badge(x,y,text){
+  var g=S('g',{},svg);
+  var w=text.length*5.6+20;
+  S('rect',{x:x,y:y,width:w,height:22,rx:11,fill:'#FFFFFF',stroke:'#E2E8F1'},g);
+  T(g,x+10,y+15,text,{'font-size':10,'font-weight':600,fill:'#0E7E74'});
+ }
+ badge(150,36,'мастер-ключ: emias_id');
+ badge(986,268,'1 строка = 1 событие');
+ S('path',{d:'M980,340 C1040,336 1080,300 1104,262',fill:'none',stroke:'#8A94A6','stroke-width':1,'stroke-dasharray':'3 4'},svg);
+ T(svg,700,352,'лог заканчивается в приёмном отделении — койку и выписку берём из смежной витрины',{'font-size':12,'font-style':'italic',fill:'#5C6B7E'});
+}
+/* ---------- FIELD CHIPS + LINKING ---------- */
+function rChips(){
+ var box=$('blocks');clear(box);
+ Object.keys(BLOCKS).forEach(function(bk){
+  var col=E('div','block',null,box);
+  var fs=FIELDS.filter(function(f){return f[3]===bk});
+  var bh=E('div','bh',null,col);
+  E('i',null,null,bh).style.background=BLOCKS[bk].c;
+  E('span',null,BLOCKS[bk].n,bh).style.marginLeft='0';
+  E('span',null,fs.length+' полей',bh);
+  fs.forEach(function(f){
+   var chip=E('div','f',null,col);
+   chip.dataset.f=f[0];
+   E('span',null,f[0],chip);
+   if(f[2])E('span','nn','Ø',chip);
+   E('span','t',f[1],chip);
+   chip.addEventListener('mouseenter',function(){
+    document.querySelectorAll('[data-fields]').forEach(function(card){
+     var list=card.getAttribute('data-fields').split(',');
+     card.classList.toggle('glow',list.indexOf(f[0])>=0);
+    });
+   });
+   chip.addEventListener('mouseleave',function(){
+    document.querySelectorAll('.card.glow').forEach(function(card){card.classList.remove('glow')});
+   });
+  });
+ });
+ document.querySelectorAll('[data-fields]').forEach(function(card){
+  var list=card.getAttribute('data-fields').split(',');
+  var src=E('div','src',null,card);
+  var show=list.slice(0,4).join(' · ')+(list.length>4?' · +'+(list.length-4):'');
+  src.innerHTML='<b>поля витрины:</b> '+show;
+  card.addEventListener('mouseenter',function(){
+   document.querySelectorAll('.f').forEach(function(chip){
+    var on=list.indexOf(chip.dataset.f)>=0;
+    chip.classList.toggle('lit',on);
+    chip.classList.toggle('dim',!on);
+   });
+  });
+  card.addEventListener('mouseleave',function(){
+   document.querySelectorAll('.f').forEach(function(chip){chip.classList.remove('lit');chip.classList.remove('dim')});
+  });
+ });
+}
+/* ---------- CONTROLS ---------- */
+function setFocus(id){
+ state.focus=id;
+ document.querySelectorAll('.fchip').forEach(function(ch){ch.classList.toggle('on',ch.dataset.id===id)});
+ renderAll(true);
+}
+function buildControls(){
+ var seg=$('periodSeg');
+ [[90,'90 дней'],[180,'180 дней'],[365,'12 месяцев']].forEach(function(p){
+  var b=E('button',state.period===p[0]?'on':'',p[1],seg);
+  b.addEventListener('click',function(){
+   state.period=p[0];
+   seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+   b.classList.add('on');renderAll(true);
+  });
+ });
+ var fc=$('focusChips');
+ var all=E('button','fchip on','<i style="background:#fff"></i>Вся больница',fc);all.dataset.id='all';
+ all.addEventListener('click',function(){setFocus('all')});
+ DEPTS.forEach(function(d){
+  var b=E('button','fchip','<i style="background:'+d.c+'"></i>'+d.short,fc);b.dataset.id=d.id;
+  b.addEventListener('click',function(){setFocus(d.id)});
+ });
+ tip($('fidChip'),'<b>facility_id = 1052</b><br>muid медицинской организации · глобальная настройка МО');
+}
+/* ---------- RENDER ---------- */
+function renderAll(anim){
+ var L=filtered(),P=periodList();
+ rKPI(L);rFunnel(L);rEvDict(L);rHist(L);rBoxes(P);rQuality(L);rCapacity(L);rSleepers(L);rPay(L);rVmp(L);rRefs(L);rScale(P);rDemo(L);rDeep(P);
+}
+buildControls();rLineage();rChips();renderAll(false);rFeed();
+setInterval(function(){$('clock').textContent=new Date().toLocaleTimeString('ru-RU')},1000);
+$('clock').textContent=new Date().toLocaleTimeString('ru-RU');
+if(!('IntersectionObserver' in window)){document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')})}else{var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});
+document.querySelectorAll('.rv').forEach(function(el,i){el.style.transitionDelay=(Math.min(i,8)*60)+'ms';io.observe(el)});}
+})();}
+</script>
+</body>
+</html>
